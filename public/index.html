@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURN TEST QC — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/css/index.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brand-mark">🔥</div><div><h1>BURN TEST QC</h1><span>Quality Control Dashboard</span></div></div>
+  <div class="header-stats" aria-hidden="true">
+    <div class="stat"><b id="statTotal">–</b><small data-i18n="stats.total">Tổng test</small></div>
+    <div class="stat"><b id="statPending" style="color:#ff9628">–</b><small data-i18n="stats.pending">Pending</small></div>
+    <div class="stat"><b id="statPass" style="color:#7FBB93">–</b><small data-i18n="stats.pass">Pass</small></div>
+    <div class="stat"><b id="statFail" style="color:#E39C90">–</b><small data-i18n="stats.fail">Fail</small></div>
+  </div>
+</header>
+
+<nav class="view-tabs">
+  <div class="sidebar-brand"><span class="sidebar-logo">🔥</span><strong>BURN TEST QC</strong></div>
+  <div class="sidebar-group-title" data-i18n="nav.group.navigation">Điều hướng</div>
+  <button type="button" class="view-tab" id="tabHome" onclick="switchView('home')">🏠 <span data-i18n="nav.home">Trang chủ</span></button>
+  <button type="button" class="view-tab" id="tabTests" onclick="switchView('tests')">📋 <span data-i18n="nav.tests">Nhật ký test đốt</span></button>
+  <button type="button" class="view-tab" id="tabPhotos" onclick="switchView('photos')">🖼️ <span data-i18n="nav.photos">Ảnh test</span></button>
+  <button type="button" class="view-tab" id="tabWeekly" onclick="switchView('weekly')">📊 <span data-i18n="nav.weekly">Tổng hợp tuần</span></button>
+  <div class="sidebar-group-title" data-i18n="nav.group.catalog">Danh mục</div>
+  <button type="button" class="view-tab" id="tabProducts" onclick="switchView('products')">📦 <span data-i18n="nav.products">Sản phẩm</span></button>
+  <button type="button" class="view-tab" id="tabMaster" onclick="switchView('master')">🪙 <span data-i18n="nav.master">Khách hàng / PO</span></button>
+  
+  <div class="sidebar-group-title" data-i18n="nav.group.operations">Nghiệp vụ</div>
+  <button type="button" class="view-tab" id="tabInspectionSchedule" onclick="switchView('inspection-schedule')">🗓️ <span data-i18n="nav.inspectionSchedule">Lịch kiểm hàng</span></button>
+  <button type="button" class="view-tab" id="tabCustomerCheck" onclick="switchView('customer-check')">📸 <span data-i18n="nav.customerPhotos">Ảnh khách kiểm</span></button>
+  <button type="button" class="view-tab" id="tabSample" onclick="switchView('sample')">🕯️ <span data-i18n="nav.sampleTests">Test đốt hàng mẫu</span></button>
+  <button type="button" class="view-tab" id="tabSavedFiles" onclick="switchView('saved-files')">🗂️ <span data-i18n ="nav.saveFile">Lưu tài liệu</span></button>
+  <button type="button" class="view-tab" id="tabBurnCalculator" onclick="switchView('burn-calculator')">🧮 <span data-i18n="nav.burnCalculator">Tính thời gian đốt</span></button>
+  <button type="button" class="view-tab" id="tabReportTemplates" onclick="switchView('report-templates')">📑 <span data-i18n="nav.reportTemplates">Mẫu báo cáo</span></button>
+  <button type="button" class="view-tab" id="tabBurnTestGuide" onclick="openBurnTestGuide()">📘 <span data-i18n="nav.burnGuide">Hướng dẫn đánh giá</span></button>
+  <div class="sidebar-group-title" data-i18n="nav.group.admin">Quản trị</div>
+  <button type="button" class="view-tab" id="tabSettings" onclick="switchView('settings')">⚙️ <span data-i18n="nav.settings">Cài đặt</span></button>
+  <button type="button" class="view-tab" id="tabAccount" data-admin-only onclick="openChangePassword()">🔑 <span data-i18n="nav.changePassword">Đổi mật khẩu</span></button>
+  <div class="sidebar-footer">
+    <div class="app-language-picker" id="appLanguageSelect" role="group" aria-label="Ngôn ngữ" data-i18n-aria-label="language.label">
+      <button type="button" data-language="vi" aria-label="Tiếng Việt" aria-pressed="true">VI</button>
+      <button type="button" data-language="en" aria-label="English" aria-pressed="false">EN</button>
+      <button type="button" data-language="zh" aria-label="中文" aria-pressed="false">中文</button>
+    </div>
+    <div class="user-menu" id="userMenu">
+      <span class="user-badge">👤 <b id="userName">Khách</b></span>
+      <button type="button" class="user-btn" id="btnLogout" title="Đăng xuất" data-i18n-title="auth.logout" hidden>🔓 <span data-i18n="auth.logout">Đăng xuất</span></button>
+      <button type="button" class="user-btn" id="btnLogin" title="Đăng nhập" data-i18n-title="auth.login">🔐 <span data-i18n="auth.login">Đăng nhập</span></button>
+    </div>
+  </div>
+</nav>
+
+<main id="view-home" class="hidden">
+  <div class="dashboard-clock" aria-label="Ngày giờ hiện tại">📅 <span id="dashboardDateTime">--/--/---- --:--:--</span></div>
+  <div class="home-page-title">
+    <span class="title-icon">📈</span><h2>DASHBOARD BURN TEST</h2>
+    <small class="last-sync" id="homeLastSync">Đang tải...</small>
+  </div>
+  <div class="home-subtitle" id="homeDateLabel">Tình hình kiểm soát chất lượng trong 7 ngày gần nhất</div>
+
+  <section class="mini-strip">
+    <div class="mini-item"><div class="mini-icon blue">📅</div><div class="mini-body"><span class="mini-label">7 ngày gần nhất</span><b class="mini-value" id="mini7dTotal">0</b></div></div>
+    <div class="mini-item"><div class="mini-icon green">📦</div><div class="mini-body"><span class="mini-label">PO đang quản lý</span><b class="mini-value" id="miniPoCount">0</b></div></div>
+    <div class="mini-item"><div class="mini-icon purple">🏷️</div><div class="mini-body"><span class="mini-label">Sản phẩm</span><b class="mini-value" id="miniProdCount">0</b></div></div>
+    <div class="mini-item"><div class="mini-icon orange">🎯</div><div class="mini-body"><span class="mini-label">Tỷ lệ PASS</span><b class="mini-value" id="miniPassRate">0%</b></div></div>
+  </section>
+
+  <section class="home-kpis">
+    <div class="home-kpi total"><small><span class="kpi-ico">🧪</span>Tổng số Test</small><b id="homeTotal" style="color:#2178D4">0</b><span id="homeTotalSub">Toàn bộ hệ thống</span><div class="kpi-empty"><span class="ke-icon">🧪</span><span class="ke-title">Chưa có dữ liệu</span></div></div>
+    <div class="home-kpi pass"><small><span class="kpi-ico">✓</span>Đạt (PASS)</small><b id="homePass" style="color:#2F9A55">0</b><span id="homePassRate" class="kpi-rate">Tỷ lệ: 0.0%</span><div class="kpi-empty"><span class="ke-icon">✓</span><span class="ke-title">Chưa có PASS</span></div></div>
+    <div class="home-kpi fail"><small><span class="kpi-ico">✕</span>Không đạt (FAIL)</small><b id="homeFail" style="color:#D93A34">0</b><span id="homeFailRate" class="kpi-rate">Tỷ lệ: 0.0%</span><div class="kpi-empty"><span class="ke-icon">✕</span><span class="ke-title">Không có FAIL</span></div></div>
+    <div class="home-kpi pending"><small><span class="kpi-ico">◷</span>Pending</small><b id="homePending" style="color:#C9920A">0</b><span id="homePendingRate" class="kpi-rate">Tỷ lệ: 0.0%</span><div class="kpi-empty"><span class="ke-icon">◷</span><span class="ke-title">Không có Pending</span></div></div>
+    <div class="home-kpi burning"><small><span class="kpi-ico">🔥</span>BURNING</small><b id="homeBurning" style="color:#D96800">0</b><span id="homeBurningRate" class="kpi-rate">Tỷ lệ: 0.0%</span><div class="kpi-empty"><span class="ke-icon">🔥</span><span class="ke-title">Không có test đang đốt</span></div></div>
+  </section>
+
+  <div class="home-main-grid">
+    <section class="home-card">
+      <div class="home-card-head"><h3>📊 Kết quả 7 ngày gần nhất</h3><small id="homeChartRange">—</small></div>
+      <div class="home-chart-wrap" id="homeChartWrap">
+        <div class="home-chart-canvas-wrap">
+          <canvas id="homeChartCanvas" aria-label="Biểu đồ kết quả 7 ngày"></canvas>
+        </div>
+      </div>
+    </section>
+    <section class="home-card">
+      <div class="home-card-head"><h3>🥧 Phân bố</h3><small>Tỷ lệ kết quả</small></div>
+      <div id="homeDonutBox"></div>
+    </section>
+  </div>
+
+  <section class="home-card home-trend-card">
+    <div class="home-card-head">
+      <h3>📈 Xu hướng 7 ngày</h3>
+      <small id="homeTrendRange">Tỷ lệ PASS &amp; số lượng test theo ngày</small>
+    </div>
+    <div class="home-trend-wrap" id="homeTrendWrap">
+      <div class="home-trend-canvas-wrap">
+        <canvas id="homeTrendCanvas" aria-label="Biểu đồ đường xu hướng"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-bottom-grid">
+    <section class="home-card">
+      <div class="home-card-head"><h3>📋 Test gần đây</h3><small>8 bản ghi mới nhất</small></div>
+      <div class="home-table-wrap">
+        <table class="home-table">
+          <thead><tr><th>Ngày</th><th>PO</th><th>Mã hàng</th><th>Khách hàng</th><th>Thời gian test</th><th>Loại</th><th>Kết quả</th></tr></thead>
+          <tbody id="homeRecentBody"><tr><td colspan="7" class="home-empty">Đang tải...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="home-card">
+      <div class="home-card-head"><h3>📦 Tổng quan theo PO</h3><small>10 PO gần nhất có test</small></div>
+      <div class="home-table-wrap">
+        <table class="home-table">
+          <thead><tr><th>PO</th><th>Tổng</th><th>PASS</th><th>FAIL</th><th>PASS %</th></tr></thead>
+          <tbody id="homePoBody"><tr><td colspan="5" class="home-empty">Đang tải...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-overlay master-detail-overlay" id="masterPoDetailModal" style="display:none">
+  <div class="modal-window master-detail-window">
+    <div class="modal-head">
+      <div><h3 id="masterPoDetailTitle">Chi tiết PO</h3><small id="masterPoDetailMeta">Lịch sử thao tác và file đính kèm</small></div>
+      <button type="button" class="icon-btn" onclick="closeMasterPoDetail()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="master-detail-grid">
+        <section class="master-detail-section">
+          <h4>📎 File đính kèm</h4>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="file" id="masterPoAttachmentFile" style="min-width:0;flex:1">
+            <button type="button" class="btn" style="width:auto;margin:0" id="masterPoAttachmentUploadBtn">Tải lên</button>
+          </div>
+          <div class="msg" id="masterPoAttachmentMsg"></div>
+          <div class="master-detail-list" id="masterPoAttachmentList" style="margin-top:8px"></div>
+        </section>
+        <section class="master-detail-section">
+          <h4>🕘 Lịch sử thao tác</h4>
+          <div class="master-detail-list" id="masterPoHistoryList"></div>
+        </section>
+      </div>
+      <section class="master-detail-section" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <h4 style="margin:0">📦 Mã hàng trong PO</h4>
+          <button type="button" class="btn btn-ghost" style="width:auto;margin:0" id="masterPoOpenProductsBtn">Mở trong module Sản phẩm</button>
+        </div>
+        <div class="master-product-list" id="masterPoProductList" style="margin-top:10px"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<main id="view-photos" class="hidden">
+  <div class="module-title"><div><h2>🖼️ Ảnh Test</h2><p>Tra cứu và quản lý ảnh bằng chứng của từng lần Burn Test.</p></div><div class="module-actions">
+   <div> <button type="button" class="btn btn-ghost" onclick="switchView('photo-capture')">📷 Chụp ảnh test</button></div>
+    <div><button class="btn btn-ghost" onclick="loadPhotoGallery()">↻ Làm mới</button></div></div></div>
+  <section class="module-card"><div class="module-body"><div class="module-filter" style="grid-template-columns:1fr;align-items:end;">
+    <div class="field" style="margin:0">
+      <label>Tìm kiếm</label>
+      <div class="photo-search-box">
+        <input id="photoSearchInput" placeholder="PO / mã hàng / khách hàng / kết quả..." oninput="syncPhotoSearchClear(); loadPhotoGallery(true)" style="width:100%">
+        <button type="button" class="photo-search-clear" id="photoSearchClear" aria-label="Xóa tìm kiếm" title="Xóa tìm kiếm" onclick="clearPhotoSearch()" disabled>✕</button>
+      </div>
+    </div>
+  </div></div></section>
+  <section class="module-card"><div class="module-card-head"><h3>📷 Gallery ảnh test</h3><small id="photoGalleryCount">—</small></div><div class="module-body"><div class="photo-gallery" id="photoGallery"><div class="module-empty">Đang tải...</div></div><div class="list-foot photo-gallery-foot"><span id="photoGalleryPageInfo">0 test</span><div class="pagination photo-gallery-pagination" id="photoGalleryPagination"></div><span></span></div></div></section>
+</main>
+
+<main id="view-photo-capture" class="hidden">
+  <div class="module-title">
+    <div><h2>📷 Chụp ảnh test</h2><p>Chọn lần Burn Test đang chờ hoặc đang đốt để chụp và lưu ảnh đúng hồ sơ.</p></div>
+    <div class="module-actions"><button class="btn btn-ghost" type="button" onclick="loadPhotoCaptureTests().catch(err => alert(err.message))">↻ Làm mới</button></div>
+  </div>
+  <section class="module-card">
+    <div class="module-body burn-test-capture-toolbar">
+      <div class="field">
+        <label for="photoCaptureSearch">Tìm PO hoặc mã hàng</label>
+        <div class="photo-capture-search-box">
+          <input id="photoCaptureSearch" type="search" placeholder="Nhập PO, mã hàng, khách hàng…" oninput="syncPhotoCaptureSearchClear(); renderPhotoCaptureTests()">
+          <button type="button" class="photo-capture-search-clear" id="photoCaptureSearchClear" aria-label="Xóa tìm kiếm" title="Xóa tìm kiếm" onclick="clearPhotoCaptureSearch()" disabled>✕</button>
+        </div>
+      </div>
+      <small id="photoCaptureCount" style="color:var(--ink-soft)">0 lần test</small>
+    </div>
+  </section>
+  <section class="burn-test-capture-layout">
+    <div class="customer-check-code-panel">
+      <div class="customer-check-code-head">
+        <b>Danh sách lần test</b>
+        <small id="photoCaptureListCount">0 test</small>
+      </div>
+      <div class="customer-check-code-list" id="photoCaptureTestCards">
+        <div class="module-empty">Đang tải danh sách test…</div>
+      </div>
+    </div>
+    <div class="customer-check-camera-card photo-upload-dropzone" id="photoCaptureDropzone">
+      <div class="photo-capture-gallery-heading">
+        <b>📷 Ảnh cho lần test <span id="photoCaptureSelectedLabel" class="photo-capture-selected-title">Chọn lần test ở danh sách bên trên</span></b>
+        <button type="button" class="btn btn-ghost photo-capture-update-result" id="photoCaptureUpdateResultBtn" hidden disabled>↻ Cập nhật trạng thái</button>
+      </div>
+      <div id="photoCaptureTestGallery" class="photo-capture-test-gallery" aria-label="Ảnh test đốt của lần test đang chọn" hidden></div>
+      <p hidden>Dùng camera của thiết bị để chụp ảnh, chọn ảnh có sẵn hoặc kéo thả ảnh vào đây. Ảnh sẽ được lưu trực tiếp vào lần Burn Test đang chọn.</p>
+      <button type="button" class="btn photo-capture-action" id="photoCaptureButton" hidden disabled onclick="document.getElementById('photoCaptureFileInput').click()">📷 Chụp / chọn ảnh</button>
+      <input type="file" id="photoCaptureFileInput" accept="image/*" capture="environment" hidden onchange="uploadSelectedBurnTestPhoto(this.files).catch(err => alert(err.message)); this.value=''">
+      <small class="photo-upload-status" id="photoCaptureUploadStatus" aria-live="polite" hidden>Chưa chọn lần test</small>
+    </div>
+  </section>
+</main>
+
+<main id="view-customer-check" class="hidden cc-list-mode">
+  <section id="ccList">
+    <div class="module-title">
+      <div><h2>📸 Ảnh khách kiểm</h2><p>Bấm vào mã khách hàng để xem ảnh đã chụp.</p></div>
+      <div class="module-actions">
+        
+       <div> <button type="button" class="btn" id="ccListAdd">＋ Thêm mới</button></div>
+        <div><button type="button" class="btn" id="ccListCapture">📷 Chụp ảnh</button></div>
+<div><button type="button" class="btn btn-ghost" id="ccListCustomers">👥 Khách hàng</button></div>
+      </div>
+    </div>
+    <div class="module-card cc-list-scroll">
+      <table class="cc-list-table">
+        <thead><tr><th>Ngày</th><th>Đơn hàng</th><th>Hình ảnh mã hàng</th><th>Mã hàng</th><th>Mã PO khách</th><th>Mã khách hàng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody id="ccListBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <button type="button" class="btn btn-ghost" id="ccListBack">← Danh sách</button>
+  <dialog id="ccDetail" class="cc-detail">
+    <div class="cc-detail-head"><h3 id="ccDetailTitle"></h3>
+      <span><button type="button" class="btn" id="ccDetailCapture">📷 Chụp ảnh</button>
+      <button type="button" class="btn btn-ghost" onclick="this.closest('dialog').close()">Đóng</button></span></div>
+    <div id="ccDetailBody" class="cc-detail-grid"></div>
+  </dialog>
+  <div class="module-title">
+    <div><h2>📸 Ảnh khách kiểm</h2><p>Theo dõi ảnh chiếu sáng / kiểm tra thực tế của khách hàng theo mốc tổng giờ đốt; mặc định chỉ có mốc Start.</p></div>
+    <div class="module-actions">
+      <button class="btn btn-ghost" type="button" onclick="loadCustomerCheckCodes().catch(err => alert(err.message))">↻ Làm mới</button>
+    </div>
+  </div>
+
+  <section class="module-card">
+    <div class="module-body customer-check-toolbar">
+      <div class="field">
+        <label for="customerCheckOrderSelect">Đơn hàng</label>
+        <select id="customerCheckOrderSelect" aria-label="Chọn đơn hàng"></select>
+      </div>
+      <div><button class="btn" type="button" id="customerCheckCreateNewBtn" onclick="toggleCustomerCheckCreateForm()">＋ Tạo mới</button></div>
+      <div><button class="btn btn-ghost" type="button" onclick="loadCustomerCheckCodes().catch(err => alert(err.message))">↻ Tải lại mã</button></div>
+    </div>
+    <div class="module-body" id="customerCheckCreatePanel" style="display:none;align-items:end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line)">
+      <small id="customerCheckCreateCodeHint" class="customer-check-create-hint">Chọn đơn hàng để tải mã khách hàng.</small>
+      <div class="field" style="flex:1 1 260px;margin:0">
+        <label for="customerCheckCreateOrderSelect">Đơn hàng mới</label>
+        <select id="customerCheckCreateOrderSelect" aria-label="Chọn đơn hàng để tạo mã"></select>
+      </div>
+      <div class="field" style="flex:1 1 220px;margin:0">
+        <label for="customerCheckCreateCodeInput">Mã khách hàng mới</label>
+        <input id="customerCheckCreateCodeInput" type="text" list="customerCheckCreateCodeOptions" placeholder="Chọn mã có sẵn hoặc nhập mã mới" autocomplete="off">
+        <datalist id="customerCheckCreateCodeOptions"></datalist>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+       <div> <button class="btn" type="button" id="customerCheckCreateSubmitBtn" onclick="createCustomerCheckCode().catch(err => alert(err.message))">Tạo mã</button></div>
+        <div><button class="btn btn-ghost" type="button" onclick="toggleCustomerCheckCreateForm(false)">Hủy</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="customer-check-capture-layout">
+    <div class="customer-check-camera-card photo-upload-dropzone" id="customerCheckCaptureDropzone">
+      <div class="customer-check-camera-head">
+        <b>📷 Ảnh khách kiểm</b>
+        <div class="customer-check-camera-head-actions">
+          <small id="customerCheckSelectedLabel">Chọn mã ở danh sách bên phải</small>
+          <button type="button" class="btn btn-ghost customer-check-album-toggle" id="customerCheckAlbumToggle" aria-controls="customerCheckAlbum" aria-expanded="false" disabled onclick="toggleCustomerCheckAlbum()">Xem ảnh (0)</button>
+        </div>
+      </div>
+      <div class="customer-check-camera-stage">
+        <div class="customer-check-camera-message">Chọn mã ở danh sách, sau đó chụp/chọn ảnh hoặc kéo thả ảnh vào đây. Ảnh sẽ được gắn vào mốc giờ kế tiếp còn chỗ.</div>
+      </div>
+      <div class="customer-check-camera-actions">
+        <small id="customerCheckCameraStatus" class="photo-upload-status" aria-live="polite">Chưa chọn mã khách kiểm</small>
+        <button type="button" class="btn" id="customerCheckCaptureButton" onclick="startCustomerCheckCapture()">📷 Chụp / chọn ảnh</button>
+      </div>
+      <div class="customer-check-album" id="customerCheckAlbum" hidden>
+        <div class="customer-check-album-head">
+          
+          <div style="display:flex;align-items:center;gap:8px">
+            <small id="customerCheckCount">0 ảnh</small>
+            <button type="button" class="btn btn-ghost" id="customerCheckChooseBtn" disabled onclick="document.getElementById('customerCheckFileInput').click()">＋ Chọn ảnh</button>
+          </div>
+        </div>
+        <input id="customerCheckFileInput" type="file" accept="image/*" multiple capture="environment" style="display:none" onchange="handleCustomerCheckFiles(this.files)">
+        <div id="customerCheckGrid" class="customer-check-grid" aria-label="Album ảnh khách kiểm"></div>
+      </div>
+    </div>
+    <div class="customer-check-code-panel">
+      <div class="customer-check-code-head">
+        <b>Danh sách mã tất cả đơn</b>
+        <small id="customerCheckCodeCount">0 mã</small>
+      </div>
+      <div class="customer-check-code-list" id="customerCheckCodeCards">
+        <div class="module-empty">Chọn đơn hàng để tải danh sách mã.</div>
+      </div>
+    </div>
+  <section class="customer-check-management">
+    <div class="customer-check-management-heading">⚙️ Quản lý mã hàng và mốc giờ</div>
+    <div class="customer-check-management-body">
+      <div class="module-filter" style="grid-template-columns:1fr auto;align-items:end;gap:10px;padding:0;margin:0 0 12px">
+        <div class="field" style="margin:0">
+          <label for="customerCheckCustomerCode">Mã hàng của khách hàng</label>
+          <input id="customerCheckCustomerCode" type="text" placeholder="Nhập mã khách hàng" value="KH-01">
+        </div>
+        <button type="button" class="btn" id="customerCheckSaveCodeBtn" style="width:auto;margin:0;">Lưu mã</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px">
+        <label for="customerCheckSavedCodeSelect" style="font-size:12px;color:#536774;font-weight:600">Mã đã lưu</label>
+        <select id="customerCheckSavedCodeSelect" style="min-width:220px;max-width:100%" aria-label="Chọn mã đã lưu"></select>
+        <button type="button" class="btn btn-ghost" id="customerCheckEditCodeBtn" style="width:auto;margin:0">Sửa mã</button>
+        <button type="button" class="btn btn-ghost" id="customerCheckDeleteCodeBtn" style="width:auto;margin:0;color:#b23838">Xóa mã</button>
+        <button type="button" class="btn btn-ghost" id="customerCheckCompleteBtn" style="width:auto;margin:0">✓ Đã chụp xong</button>
+        <button type="button" class="btn" id="customerCheckExportBtn" style="width:auto;margin:0" disabled>⇩ Xuất Excel</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="info-banner" style="flex:1;min-width:220px;margin:0;padding:12px 14px;border:1px solid #dfe8ee;border-radius:8px;background:#f8fbfd;color:#1f2b35;font-size:12px;line-height:1.7">
+          <b>Quy tắc nghiệp vụ:</b> số giờ ở đây là <b>tổng thời gian đốt đã tích lũy</b> (0h, 4h, 8h, 12h...), không phải khung giờ trong ngày. Mặc định chỉ có mốc Start; có thể thêm hoặc xóa mốc chưa có ảnh. Mỗi mốc chụp từ <b>1 đến 3 ảnh</b>.
+        </div>
+        <button type="button" class="btn btn-ghost" id="customerCheckAddSlotBtn" style="width:auto;margin:0;">＋ Thêm mốc giờ</button>
+      </div>
+      <div id="customerCheckSchedule" class="customer-check-schedule" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"></div>
+    </div>
+  </section>
+  </section>
+
+</main>
+
+<main id="view-inspection-schedule" class="hidden">
+  <div class="module-title">
+    <div><h2>🗓️ Lịch kiểm hàng</h2><p>Một khách kiểm có thể kiểm nhiều đơn hàng trong cùng một lịch.</p></div>
+    <div class="inspection-schedule-page-actions">
+      <div><button type="button" class="btn" onclick="openInspectionScheduleForm()">+ Đặt lịch kiểm hàng  </button></div>
+      <div><button type="button" class="btn btn-ghost" onclick="openInspectionInspectorsForm()">👥 Danh sách khách kiểm hàng</button></div>
+    </div>
+  </div>
+  <dialog id="inspectionScheduleDialog" class="inspection-dialog" aria-labelledby="inspectionScheduleDialogTitle">
+    <section class="module-card inspection-schedule-form-card">
+      <div class="module-card-head">
+        <h3 id="inspectionScheduleDialogTitle">Đặt lịch kiểm hàng</h3>
+        <button type="button" class="inspection-dialog-close" aria-label="Đóng" onclick="closeInspectionScheduleForm()">×</button>
+      </div>
+      <div class="module-body">
+        <form id="inspectionScheduleForm" class="inspection-schedule-form">
+          <label class="field" for="inspectionScheduleDate">
+            <span>Ngày kiểm hàng</span>
+            <input type="date" id="inspectionScheduleDate" required>
+          </label>
+          <div class="field inspection-schedule-inspector-field">
+            <label class="inspection-schedule-inspector-label" for="inspectionScheduleInspector">Khách kiểm hàng *</label>
+            <div class="inspection-schedule-inspector-control">
+              <select id="inspectionScheduleInspector" required>
+                <option value="">Đang tải danh sách...</option>
+              </select>
+              <button type="button" class="btn btn-ghost inspection-schedule-inspector-add" aria-label="Mở danh sách khách kiểm hàng" title="Danh sách khách kiểm hàng" onclick="openInspectionInspectorsForm()">＋</button>
+            </div>
+          </div>
+          <div class="field inspection-schedule-order-field">
+            <label class="inspection-schedule-order-label" for="inspectionScheduleOrderSearch">Đơn hàng cần kiểm * <small>(Có thể chọn nhiều đơn)</small></label>
+            <input type="search" id="inspectionScheduleOrderSearch" autocomplete="off" placeholder="Gõ mã/tên đơn hàng hoặc khách hàng để tìm..." oninput="filterInspectionScheduleOrders(this.value)">
+            <div id="inspectionScheduleOrders" class="inspection-order-picker-list" role="group" aria-label="Danh sách đơn hàng cần kiểm">
+              <div class="inspection-order-picker-empty">Đang tải đơn hàng...</div>
+            </div>
+            <small id="inspectionScheduleOrderSelection" class="inspection-order-picker-selection">Chưa chọn đơn hàng</small>
+          </div>
+          <label class="field" for="inspectionScheduleNote">
+            <span>Ghi chú</span>
+            <textarea id="inspectionScheduleNote" rows="3" placeholder="Ghi chú thêm về lịch kiểm hàng..."></textarea>
+          </label>
+          <div class="inspection-schedule-form-actions">
+            <button type="submit" class="btn" id="inspectionScheduleSave" data-require-auth="1">＋ Đặt lịch</button>
+            <button type="button" class="btn btn-ghost" id="inspectionScheduleCancel" onclick="resetInspectionScheduleForm()" hidden>Hủy sửa</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="inspectionInspectorsDialog" class="inspection-dialog" aria-labelledby="inspectionInspectorsDialogTitle">
+    <section class="module-card inspection-inspectors-card">
+      <div class="module-card-head">
+        <h3 id="inspectionInspectorsDialogTitle">Danh sách khách kiểm hàng</h3>
+        <button type="button" class="inspection-dialog-close" aria-label="Đóng" onclick="closeInspectionInspectorsForm()">×</button>
+      </div>
+      <div class="module-body">
+        <form id="inspectionInspectorForm" class="inspection-inspector-form">
+          <input type="text" id="inspectionInspectorName" maxlength="120" required placeholder="Nhập tên khách kiểm hàng mới">
+          <button type="submit" class="btn" data-require-auth="1">＋ Thêm khách kiểm</button>
+        </form>
+        <div id="inspectionInspectorList" class="inspection-inspector-list"></div>
+      </div>
+    </section>
+  </dialog>
+  <div class="inspection-schedule-message" id="inspectionScheduleMessage" role="status" aria-live="polite"></div>
+  <section class="module-card inspection-schedule-list-card">
+    <div class="module-card-head">
+      <h3>Danh sách lịch kiểm hàng</h3>
+      <input type="search" id="inspectionScheduleSearch" placeholder="Tìm đơn hàng, khách hoặc ghi chú..." oninput="renderInspectionSchedules()">
+    </div>
+    <div class="module-body">
+      <div class="table-wrap">
+        <table class="master-table">
+          <thead><tr><th>Ngày kiểm hàng</th><th>Đơn hàng cần kiểm</th><th>Khách kiểm hàng</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+          <tbody id="inspectionScheduleBody"><tr><td colspan="5" class="master-empty">Đang tải lịch kiểm hàng...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="view-report-templates" class="hidden">
+  <div class="module-title">
+    <div><h2>📑 Mẫu báo cáo</h2><p>Quản lý mẫu báo cáo Excel: mẫu chung dùng cho tất cả khách hàng, mẫu riêng theo từng khách.</p></div>
+  </div>
+  <section class="module-card rt-card">
+    <div class="rt-toolbar">
+      <select id="rtFilterKind" aria-label="Lọc kiểu mẫu"><option value="">Tất cả kiểu mẫu</option><option value="chung">Chung</option><option value="rieng">Riêng</option></select>
+      <select id="rtFilterCustomer" aria-label="Lọc khách hàng"><option value="">Tất cả khách hàng</option></select>
+      <input id="rtSearch" type="search" placeholder="Tìm tên mẫu...">
+      <button type="button" class="btn rt-add-btn" id="rtAddBtn">+ Thêm mới</button>
+    </div>
+    <div id="reportTemplateUploadStatus" class="rt-status"></div>
+    <div class="rt-table-wrap">
+      <table class="rt-table">
+        <thead><tr><th style="width:56px">STT</th><th style="width:110px">Kiểu mẫu</th><th style="width:180px">Khách hàng</th><th>Mẫu báo cáo</th><th style="width:220px">Ghi chú</th><th style="width:230px">Thao tác</th></tr></thead>
+        <tbody id="reportTemplateList"><tr><td colspan="6" class="module-empty">Đang tải...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="rtModal">
+  <div class="rt-modal">
+    <div class="rt-modal-head"><h3 id="rtModalTitle">Thêm mẫu báo cáo</h3><button type="button" class="modal-close" onclick="closeReportTemplateModal()">✕</button></div>
+    <div class="rt-modal-body">
+      <input type="hidden" id="rtEditName">
+      <label>Kiểu mẫu</label>
+      <div class="rt-kind"><label><input type="radio" name="rtKind" value="chung" checked> Chung (tất cả khách)</label><label><input type="radio" name="rtKind" value="rieng"> Riêng</label></div>
+      <label for="rtCustomer">Khách hàng</label>
+      <select id="rtCustomer" disabled><option value="">Tất cả</option></select>
+      <label for="rtTitle">Tên mẫu báo cáo</label>
+      <input id="rtTitle" placeholder="VD: Báo cáo test đốt TJX">
+      <label for="rtFile" id="rtFileLabel">File Excel (.xlsx / .xls)</label>
+      <input id="rtFile" type="file" accept=".xlsx,.xls">
+      <small id="rtFileHint" class="rt-hint"></small>
+      <label for="rtNote">Ghi chú</label>
+      <textarea id="rtNote" rows="3" maxlength="500" placeholder="(không bắt buộc)"></textarea>
+    </div>
+    <div class="rt-modal-foot"><button type="button" class="btn btn-ghost" onclick="closeReportTemplateModal()">Hủy</button><button type="button" class="btn" id="rtSaveBtn" onclick="saveReportTemplate()">Lưu</button></div>
+  </div>
+</div>
+
+<main id="view-burn-calculator" class="hidden">
+  <div class="module-title">
+    <div><h2>🧮 Tính thời gian đốt</h2><p>Tính lượng sáp tiêu hao, Burn Rate và thời gian đốt ước tính từ kết quả thử.</p></div>
+  </div>
+  <div class="burn-calculator-controls">
+    <div class="field">
+      <label for="burnCalcHours">Thời gian cháy thực tế (h) — áp dụng cho cả hai cách tính</label>
+      <input id="burnCalcHours" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 4" oninput="calculateBurnTime()">
+    </div>
+    <button type="button" class="btn btn-ghost" onclick="resetBurnTimeCalculator()">Xóa thông số</button>
+  </div>
+  <div class="burn-calculator-grid">
+    <section class="module-card">
+      <div class="module-card-head"><h3>📏 Tính theo chiều cao</h3></div>
+      <div class="module-body">
+        <div class="burn-calculator-inputs">
+          <div class="field">
+            <label for="burnCalcInitialHeight">Chiều cao ban đầu (mm)</label>
+            <input id="burnCalcInitialHeight" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 254" oninput="calculateBurnTime()">
+          </div>
+          <div class="field">
+           <label for="burnCalcRemainingHeight">Chiều cao còn lại sau thử (mm)</label>
+            <input id="burnCalcRemainingHeight" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 135" oninput="calculateBurnTime()">
+          </div>
+        </div>
+        <div class="burn-calculator-results">
+          <div class="burn-calculator-result"><span>Chiều cao tiêu hao</span><output id="burnCalcConsumedHeight">—</output></div>
+          <div class="burn-calculator-result"><span>Burn Rate</span><output id="burnCalcHeightRate">—</output></div>
+        </div>
+        <div class="burn-calculator-time" style="margin-top:10px"><span>Ước tính tổng thời gian đốt</span><output id="burnCalcEstimatedTime" aria-live="polite">—</output></div>
+        <p class="burn-calculator-note" style="margin-top:10px">Burn Rate = chiều cao tiêu hao ÷ thời gian cháy. Ước tính = chiều cao ban đầu ÷ Burn Rate.</p>
+      </div>
+    </section>
+    <section class="module-card">
+      <div class="module-card-head"><h3>⚖️ Tính theo trọng lượng</h3></div>
+      <div class="module-body">
+        <div class="burn-calculator-inputs">
+          <div class="field">
+           <label for="burnCalcInitialWeight">Khối lượng ban đầu (g)</label>
+           <input id="burnCalcInitialWeight" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập khối lượng" oninput="calculateBurnTime()">
+          </div>
+          <div class="field">
+           <label for="burnCalcRemainingWeight">Khối lượng còn lại sau thử (g)</label>
+           <input id="burnCalcRemainingWeight" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập khối lượng" oninput="calculateBurnTime()">
+          </div>
+        </div>
+        <div class="burn-calculator-results">
+          <div class="burn-calculator-result"><span>Khối lượng tiêu hao</span><output id="burnCalcConsumedWeight">—</output></div>
+          <div class="burn-calculator-result"><span>Burn Rate</span><output id="burnCalcWeightRate">—</output></div>
+        </div>
+        <div class="burn-calculator-time" style="margin-top:10px"><span>Ước tính tổng thời gian đốt</span><output id="burnCalcEstimatedWeightTime" aria-live="polite">—</output></div>
+        <p class="burn-calculator-note" style="margin-top:10px">Burn Rate = khối lượng tiêu hao ÷ thời gian cháy. Ước tính = khối lượng ban đầu ÷ Burn Rate.</p>
+      </div>
+    </section>
+  </div>
+  <p id="burnCalcError" class="burn-calculator-error" role="status" aria-live="polite"></p>
+</main>
+
+<main id="view-sample" class="hidden">
+  <div class="module-title">
+    <div>
+      <h2>🕯️ Test đốt hàng mẫu gửi khách</h2>
+      <p>Tạo hồ sơ test hàng mẫu và xuất báo cáo ảnh theo đúng mẫu khách hàng cung cấp.</p>
+    </div>
+  </div>
+  <div class="test-summary-strip sample-test-summary-strip">
+    <div class="test-summary-item total"><span class="test-summary-dot"></span><div><small>Tổng số test</small><b id="sampleTestListTotal">0</b></div></div>
+    <div class="test-summary-item pass"><span class="test-summary-dot"></span><div><small>PASS</small><b id="sampleTestListPass">0</b></div></div>
+    <div class="test-summary-item fail"><span class="test-summary-dot"></span><div><small>FAIL</small><b id="sampleTestListFail">0</b></div></div>
+    <div class="test-summary-item pending"><span class="test-summary-dot"></span><div><small>PENDING</small><b id="sampleTestListPending">0</b></div></div>
+    <div class="test-summary-item burning"><span class="test-summary-dot"></span><div><small>🔥 BURNING</small><b id="sampleTestListBurning">0</b></div></div>
+  </div>
+
+  <section class="module-card">
+    <div class="module-body">
+      <div class="sample-toolbar">
+        <div class="sample-toolbar-search">
+          <input id="sampleSearch" placeholder="PO / Mã hàng / Khách hàng / Tên sản phẩm..."
+                 oninput="syncSampleSearchClear(); clearTimeout(window._sampleSearchDebounce); window._sampleSearchDebounce = setTimeout(() => loadSampleTests(true), 220);">
+          <button type="button" class="sample-search-clear" id="sampleSearchClear" aria-label="Xóa tìm kiếm" title="Xóa tìm kiếm" onclick="clearSampleSearch()" disabled>✕</button>
+        </div>
+        <button type="button" class="btn sample-toolbar-btn" data-require-auth="1" onclick="addSampleTestRow()">＋ Thêm mới</button>
+        <button type="button" class="btn btn-ghost sample-toolbar-btn" id="sampleDuplicateBtn" data-require-auth="1" onclick="duplicateSelectedSampleTests()" title="Nhân bản các dòng đã chọn" disabled>⧉ Nhân bản</button>
+        <button type="button" class="btn btn-ghost sample-toolbar-btn" id="samplePendingCaptureToggle" onclick="switchView('sample-photo-capture')">📷 Chụp ảnh </button>
+        <button type="button" class="btn btn-ghost sample-toolbar-btn" id="sampleLabelsBtn" onclick="downloadSampleLabels('pdf')" title="In tem cho các mã hàng đã chọn">🏷️ In tem</button>
+        <button type="button" class="btn btn-ghost sample-toolbar-btn" id="sampleLabelsXlsxBtn" onclick="downloadSampleLabels('xlsx')" title="Xuất tem Excel cho các mã hàng đã chọn">📊 Tem Excel</button>
+        <button type="button" class="btn btn-ghost sample-toolbar-btn" onclick="loadSampleTests()">↻ Làm mới</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="module-card">
+    <div class="module-card-head">
+      <h3>📋 Danh sách test hàng mẫu</h3>
+      <small id="sampleSummary">—</small>
+    </div>
+    <div class="module-body" style="padding-bottom:0">
+      <div class="periodic-table-wrap">
+        <table class="periodic-list sample-inline-list">
+          <thead>
+  <tr>
+    <th style="width:34px;text-align:center"><input type="checkbox" id="sampleSelectAll" title="Chọn tất cả trang này" onchange="toggleSampleSelectAll(this.checked)"></th>
+    <th>Ngày</th>
+    <th>Khách hàng</th>
+    <th>PO</th>
+    <th>Ảnh đốt</th>
+    <th>Quy cách</th>
+    <th>Bấc</th>
+    <th>Bắt đầu - Kết thúc</th>
+    <th>Tổng đốt</th>
+    <th>Người test</th>
+    <th>Kết quả</th>
+    <th>Người duyệt</th>
+    <th>Ghi chú</th>
+    <th>Số ảnh</th>
+    <th>Thao tác</th>
+  </tr>
+</thead>
+          <tbody id="sampleListBody">
+            <tr><td colspan="15" class="module-empty">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="list-foot" style="margin:0 -14px;border-radius:0 0 7px 7px">
+        <span id="sampleCountLabel">0 hồ sơ</span>
+        <div class="pagination">
+          <button type="button" class="icon-btn" id="samplePrevBtn" title="Trang trước">‹</button>
+          <span id="samplePageLabel">1 / 1</span>
+          <button type="button" class="icon-btn" id="sampleNextBtn" title="Trang sau">›</button>
+        </div>
+        <span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="view-sample-photo-capture" class="hidden">
+  <div class="module-title">
+    <div><h2>📷 Chụp ảnh test hàng mẫu</h2><p>Hiển thị mã Pending và đang đốt. Chọn mã để xem ảnh và chụp bổ sung.</p></div>
+    <div class="module-actions">
+      <button type="button" class="btn btn-ghost" onclick="loadSamplePendingCaptureTests().catch(err => alert(err.message))">↻ Làm mới</button>
+      <button type="button" class="btn btn-ghost" onclick="switchView('sample')">← Danh sách test hàng mẫu</button>
+    </div>
+  </div>
+  <section class="module-card">
+    <div class="module-body burn-test-capture-toolbar">
+      <div class="field">
+        <label for="samplePendingCaptureSearch">Tìm PO hoặc mã hàng</label>
+        <div class="photo-capture-search-box">
+          <input id="samplePendingCaptureSearch" type="search" placeholder="Nhập PO, mã hàng, khách hàng…" oninput="syncSamplePendingCaptureSearchClear(); renderSamplePendingCaptureTests()">
+          <button type="button" class="photo-capture-search-clear" id="samplePendingCaptureSearchClear" aria-label="Xóa tìm kiếm" title="Xóa tìm kiếm" onclick="clearSamplePendingCaptureSearch()" disabled>✕</button>
+        </div>
+      </div>
+      <small id="samplePendingCaptureCount" style="color:var(--ink-soft)">0 mã Pending</small>
+    </div>
+  </section>
+  <section class="burn-test-capture-layout sample-pending-capture-layout">
+    <div class="customer-check-code-panel">
+      <div class="customer-check-code-head"><b>Danh sách test Pending</b><small id="samplePendingCaptureListCount">0 mã</small></div>
+      <div class="customer-check-code-list" id="samplePendingCaptureTestCards">
+        <div class="module-empty">Đang tải danh sách test…</div>
+      </div>
+    </div>
+    <div class="customer-check-camera-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><b>Ảnh của mã đang chọn</b><small id="samplePendingCaptureSelectedLabel" style="display:block;margin-top:5px;color:var(--ink-soft)">Chọn mã ở danh sách bên trái</small></div>
+        <button type="button" class="btn photo-capture-action" id="samplePendingCaptureButton" disabled onclick="captureSelectedPendingSample()">📷 Chụp ảnh</button>
+      </div>
+      <div id="samplePendingCaptureGallery" class="sample-pending-capture-gallery" style="margin-top:14px" aria-label="Ảnh của test hàng mẫu đang chọn"></div>
+      <small class="photo-upload-status" id="samplePendingCaptureStatus" aria-live="polite">Chưa chọn mã test</small>
+    </div>
+  </section>
+</main>
+
+<main id="view-saved-files" class="hidden">
+  <div class="module-title">
+    <div><h2>🗂️ Lưu file</h2><p>Quản lý danh sách đơn hàng theo năm và danh sách thùng lưu.</p></div>
+    <div class="module-actions">
+      <button type="button" class="btn btn-ghost" onclick="exportSavedFileWorkbook()">⇩ Export Excel</button>
+      <button type="button" class="btn btn-ghost" data-require-auth="1" onclick="openSavedFileImport()">⇧ Import Excel</button>
+      <input type="file" id="savedFileImportInput" accept=".xlsx" hidden data-require-auth="1" onchange="importSavedFileWorkbook(this.files?.[0]);this.value=''">
+      <button type="button" class="btn btn-ghost" data-require-auth="1" onclick="addSavedFileRow()">＋ Thêm dòng</button>
+    </div>
+  </div>
+  <div class="saved-files-layout">
+    <section class="module-card saved-file-orders-card">
+      <div class="module-card-head">
+        <h3 id="savedFileYearTitle">Danh sách đơn hàng · YN26</h3>
+        <div class="saved-file-year-control">
+          <label for="savedFileYearSelect">Năm</label>
+          <select id="savedFileYearSelect" onchange="changeSavedFileYear(this.value)">
+            <option value="YN26">YN26</option><option value="YN27">YN27</option>
+          </select>
+          <small id="savedFileCount">0 dòng</small>
+        </div>
+      </div>
+      <div class="module-body saved-file-table-wrap" style="padding-bottom:0">
+        <div class="saved-file-search">
+          <label for="savedFileOrderFilter">Lọc đơn hàng</label>
+          <input id="savedFileOrderFilter" type="search" placeholder="Nhập tên đơn hàng để tìm…" oninput="filterSavedFileRows(this.value)">
+        </div>
+        <table class="master-table saved-file-table">
+          <thead><tr><th>STT</th><th>TÊN ĐƠN HÀNG</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="savedFileListBody"><tr><td colspan="4" class="saved-file-empty">Đang tải danh sách…</td></tr></tbody>
+        </table>
+        <div id="savedFilePagination" class="saved-file-pagination" aria-label="Phân trang danh sách đơn hàng" hidden>
+          <button type="button" class="btn btn-ghost" id="savedFilePreviousPage" onclick="changeSavedFilePage(-1)">‹ Trước</button>
+          <span id="savedFilePageInfo" aria-live="polite">Trang 1 / 1</span>
+          <button type="button" class="btn btn-ghost" id="savedFileNextPage" onclick="changeSavedFilePage(1)">Tiếp ›</button>
+        </div>
+        <div class="master-list-foot" style="margin:0 -14px;border-radius:0 0 7px 7px">
+          <span id="savedFileMessage" role="status" aria-live="polite"></span>
+          <span>Tự động lưu sau khi nhập hoặc chỉnh sửa.</span>
+        </div>
+      </div>
+    </section>
+    <section class="module-card saved-file-boxes-card">
+      <div class="module-card-head">
+        <div><h3>Thùng lưu</h3><small id="savedFileBoxCount">0 thùng</small></div>
+        <button type="button" class="btn btn-ghost" data-require-auth="1" onclick="addSavedFileBoxRow()">＋ Thêm thùng</button>
+      </div>
+      <div class="module-body saved-file-box-table-wrap" style="padding-bottom:0">
+        <table class="master-table saved-file-box-table">
+          <thead><tr><th>STT</th><th>Tên thùng</th><th>Đơn</th><th>Vị trí lưu</th><th>Ngày giờ</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+          <tbody id="savedFileBoxListBody"><tr><td colspan="7" class="saved-file-empty">Đang tải danh sách thùng…</td></tr></tbody>
+        </table>
+        <div class="master-list-foot" style="margin:0 -14px;border-radius:0 0 7px 7px">
+          <span id="savedFileBoxMessage" role="status" aria-live="polite"></span>
+          <span>Danh sách thùng lưu dùng chung cho mọi năm.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-overlay" id="sampleModal"><div class="modal-window" style="max-width:980px"><div class="modal-head"><div><h3 id="sampleModalTitle">Tạo test đốt hàng mẫu gửi khách</h3><small>Thông tin báo cáo</small></div><button class="icon-btn" onclick="closeSampleModal()">✕</button></div><div class="modal-body">
+  <input type="hidden" id="sampleId">
+ <input type="hidden" id="sampleProductCode">
+ <div class="periodic-form-grid">
+  <div class="field"><label>Khách hàng</label><select id="sampleCustomer"></select></div>
+  <div class="field"><label>PO / Đơn hàng *</label><select id="samplePO"></select></div>
+  <div class="field"><label>Quy cách *</label><input id="sampleProductName" placeholder="Ví dụ: 玻璃罐 227g"></div>
+  <div class="field"><label>Bấc *</label><input id="sampleWick" placeholder="Ví dụ: T27,T32"></div>
+</div>
+
+<div class="periodic-form-grid" style="margin-top:9px">
+  <div class="field"><label>🕒 Ngày giờ bắt đầu</label><input type="datetime-local" id="sampleStart"></div>
+  <div class="field"><label>🕒 Ngày giờ kết thúc</label><input type="datetime-local" id="sampleEnd"></div>
+  <div class="field"><label>🔥 Tổng thời gian đốt</label><input id="sampleBurnTime" placeholder="Nhấp để nhập log theo ngày" readonly title="Nhấp để nhập log giờ đốt theo ngày" style="cursor:pointer"><small style="display:block;margin-top:4px;color:var(--ink-soft);font-size:10.5px;">Nhấp ô này để nhập giờ đốt từng ngày. Ô tổng bằng tổng các dòng trong bảng.</small></div>
+  <div class="field"><label>👤 Người test</label><input id="sampleTester" placeholder="VD: HIẾU"></div>
+</div>
+
+<div class="periodic-form-grid" style="margin-top:9px">
+  <div class="field">
+    <label>✅ Kết quả</label>
+    <select id="sampleResult" data-i18n-options>
+      <option value="PENDING">⏳ PENDING</option>
+      <option value="PASS">✓ PASS</option>
+      <option value="FAIL">✕ FAIL</option>
+      <option value="BURNING">🔥 BURNING</option>
+    </select>
+  </div>
+  <div class="field"><label>👤 Người duyệt</label><input id="sampleApproved" placeholder="VD: QUYẾT"></div>
+  <div class="field" style="grid-column:span 2"><label>📝 Ghi chú</label><input id="sampleNotes" placeholder="Không bắt buộc"></div>
+</div>
+
+<div class="periodic-form-grid" style="margin-top:9px;display:none">
+  <div class="field" style="grid-column:span 4">
+    <label>⏱️ Đồng hồ đốt</label>
+    <div style="font-size:12px;color:#667085;margin:2px 0 7px">Mỗi lần <b>Bắt đầu nghỉ</b> sẽ kết thúc một chu kỳ đốt. Thời gian nghỉ không cộng vào Tổng thời gian ĐỐT. Có thể nghỉ bao lâu tùy thực tế rồi bấm <b>Tiếp tục đốt</b>.</div>
+    <div style="padding:12px;border:1px solid #dfe8ee;border-radius:10px;background:#f8fbfd;box-sizing:border-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span id="sampleCyclePhaseText" style="font-weight:700;color:#1d3d5e">Chờ bắt đầu</span>
+        <button type="button" id="sampleCycleCounter" class="btn btn-ghost" style="color:#1b6f9d;padding:4px 9px" title="Bấm để xem lịch sử từng chu kỳ">0 chu kỳ</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">
+        <div style="background:#fff;border:1px solid #e3ebf0;border-radius:8px;padding:8px 10px"><small style="display:block;color:#64727c;margin-bottom:4px">Tổng thời gian ĐỐT</small><b id="sampleCycleTotal" style="font-size:15px">00:00:00</b></div>
+        <div style="background:#fff;border:1px solid #e3ebf0;border-radius:8px;padding:8px 10px"><small style="display:block;color:#64727c;margin-bottom:4px">Trạng thái</small><b id="sampleCycleCurrent" style="font-size:15px">Đã dừng</b></div>
+        <div style="background:#fff;border:1px solid #e3ebf0;border-radius:8px;padding:8px 10px"><small style="display:block;color:#64727c;margin-bottom:4px">Thời gian nghỉ</small><b id="sampleCycleRemaining" style="font-size:15px">00:00:00</b></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn" id="sampleCyclePrimaryBtn">🔥 Bắt đầu đốt</button>
+        <button type="button" class="btn btn-ghost" id="sampleCycleFinishBtn">⏹ Kết thúc test</button>
+      </div>
+      <div id="sampleCycleLog" hidden style="margin-top:12px;border-top:1px solid #e3ebf0;padding-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><b style="font-size:12px;color:#44515b">Log thời gian đốt</b><small id="sampleCycleLogSummary" style="color:#7a858e"></small></div>
+        <div style="overflow:auto"><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #e3ebf0">Lần</th><th style="text-align:left;padding:6px;border-bottom:1px solid #e3ebf0">Bắt đầu</th><th style="text-align:left;padding:6px;border-bottom:1px solid #e3ebf0">Kết thúc</th><th style="text-align:right;padding:6px;border-bottom:1px solid #e3ebf0">Thời lượng</th></tr></thead><tbody id="sampleCycleLogBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div class="module-actions" style="justify-content:flex-end;margin-top:12px;position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #dfe5e9"><button class="btn btn-ghost" onclick="closeSampleModal()">Hủy</button><button class="btn" id="sampleTestSaveBtn" onclick="saveSampleTest()">💾 Lưu test</button></div><div class="msg" id="sampleMsg"></div>
+</div></div></div>
+
+<div class="modal-overlay" id="sampleDailyBurnModal" role="dialog" aria-modal="true" aria-labelledby="sampleDailyBurnTitle">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head">
+      <div><h3 id="sampleDailyBurnTitle">Log thời gian đốt từng ngày</h3><small>Nhập ngày và số giờ đốt</small></div>
+      <button type="button" class="icon-btn" id="closeSampleDailyBurnBtn" aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:minmax(150px,1fr) minmax(130px,.7fr) auto;gap:10px;align-items:end">
+        <div class="field"><label for="sampleDailyLogDate">Ngày</label><input type="date" id="sampleDailyLogDate"></div>
+        <div class="field"><label for="sampleDailyLogHours">Số giờ đốt</label><input type="number" id="sampleDailyLogHours" min="0" step="0.01" placeholder="VD: 6"></div>
+        <button type="button" class="btn" id="sampleDailyLogAddBtn">＋ Thêm ngày</button>
+      </div>
+      <div style="overflow:auto;max-height:150px;margin-top:6px">
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #e3ebf0">Ngày</th><th style="text-align:right;padding:8px;border-bottom:1px solid #e3ebf0">Số giờ</th><th style="width:44px;padding:8px;border-bottom:1px solid #e3ebf0"></th></tr></thead>
+          <tbody id="sampleDailyLogBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;color:#44515b">Tổng giờ: <b id="sampleDailyLogTotal">0 giờ</b></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="btn" id="applySampleDailyBurnBtn">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="view-tests" class="hidden">
+  <section class="test-list-card">
+    <div class="module-title">
+      <div><h2>📋 Nhật ký test đốt</h2><p>Quản lý kết quả Burn Test và bằng chứng QC</p></div>
+      <div class="test-list-head-actions">
+        <button type="button" class="btn btn-ghost test-head-btn" onclick="switchView('photo-capture')">📷 Chụp ảnh test</button>
+        <button type="button" class="btn test-add-btn" id="addTestBtn">＋ Thêm mới</button>
+        <button type="button" class="btn btn-ghost test-head-btn" id="importBtn">⇩ Import dữ liệu</button>
+        <button type="button" class="btn btn-ghost test-head-btn" id="burnLabelsBtn" onclick="downloadBurnTestLabels('pdf')" title="In tem cho các mã hàng đã chọn">🏷️ In tem</button>
+        <button type="button" class="btn btn-ghost test-head-btn" id="burnLabelsXlsxBtn" onclick="downloadBurnTestLabels('xlsx')" title="Xuất tem Excel cho các mã hàng đã chọn">📊 Tem Excel</button>
+        <button type="button" class="btn btn-ghost test-head-btn" id="burnReportsNoPhotosBtn" onclick="downloadSelectedBurnTestReports()" title="Các mã hàng cùng đơn hàng sẽ được gộp trong một file Excel; nhiều đơn hàng sẽ tải ZIP." disabled>📋 Excel không ảnh</button>
+        <button type="button" class="btn btn-ghost test-head-btn" id="printSelectedBurnReportsBtn" onclick="downloadSelectedBurnTestReportsPdf()" title="Tải một file PDF gồm báo cáo của tất cả mã hàng đã chọn" disabled>📄 PDF báo cáo</button>
+        <button type="button" class="btn btn-ghost test-head-btn" id="exportListXlsxBtn">▣ Xuất Excel</button>
+        <button type="button" class="btn btn-ghost test-head-btn" id="refreshBtn">↻ Làm mới</button>
+      </div>
+    </div>
+    <div class="test-summary-strip">
+      <div class="test-summary-item total"><span class="test-summary-dot"></span><div><small>Tổng số test</small><b id="testListTotal">0</b></div></div>
+      <div class="test-summary-item pass"><span class="test-summary-dot"></span><div><small>PASS</small><b id="testListPass">0</b></div></div>
+      <div class="test-summary-item fail"><span class="test-summary-dot"></span><div><small>FAIL</small><b id="testListFail">0</b></div></div>
+      <div class="test-summary-item pending"><span class="test-summary-dot"></span><div><small>PENDING</small><b id="testListPending">0</b></div></div>
+      <div class="test-summary-item burning"><span class="test-summary-dot"></span><div><small>🔥 BURNING</small><b id="testListBurning">0</b></div></div>
+    </div>
+    <div class="filters test-filters">
+      <select id="filterCustomer"><option value="">Tất cả khách hàng</option></select>
+      <select id="filterPo"><option value="">Tất cả PO</option></select>
+      <select id="filterResult" data-i18n-options><option value="">Tất cả kết quả</option><option value="PENDING">PENDING</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option><option value="BURNING">🔥 BURNING</option></select>
+      <input type="date" id="filterFromDate" aria-label="Từ ngày" title="Từ ngày">
+      <input type="date" id="filterToDate" aria-label="Đến ngày" title="Đến ngày">
+      <button type="button" class="btn btn-ghost test-head-btn" id="clearTestFiltersBtn" style="margin:0;min-width:120px">Xóa bộ lọc</button>
+      <div class="test-search-wrap">
+        <span>⌕</span>
+        <input type="text" id="filterProduct" placeholder="Tìm trong toàn bộ nhật ký..." aria-label="Tìm trong toàn bộ nhật ký test đốt">
+        <button type="button" class="test-search-clear" id="testSearchClear" aria-label="Xóa tìm kiếm" title="Xóa tìm kiếm" disabled>✕</button>
+      </div>
+    </div>
+    <div class="table-wrap test-result-table-wrap">
+      <table class="test-result-table">
+      <thead>
+  <tr>
+    <th style="width:34px;text-align:center"><input type="checkbox" id="burnSelectAll" title="Chọn tất cả trang này" onchange="toggleBurnSelectAll(this.checked)"></th>
+    <th style="width:72px;text-align:center">Hình SP</th>
+    <th>Mã SP</th>
+    <th>PO</th>
+    <th>Khách hàng</th>
+    <th>Ø / Cao</th>
+    <th>Nhiệt độ</th>
+    <th>Bắt đầu - Kết Thúc</th>
+    <th>Tổng đốt</th>
+    <th>Người test</th>
+    <th>Kết quả</th>
+    <th>Ảnh test</th>
+    <th>Thao tác</th>
+  </tr>
+</thead>
+        <tbody id="tableBody"><tr><td colspan="13" class="empty-state">Đang tải dữ liệu…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="list-foot">
+      <span id="countLabel">0 bản ghi</span>
+      <div class="pagination numbered-pagination" id="paginationControls" aria-label="Phân trang nhật ký test đốt"></div>
+      <span>Cập nhật lúc <span id="lastUpdated">–</span></span>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay test-entry-overlay" id="testEntryModal">
+  <div class="modal test-entry-modal">
+    <div class="modal-head test-entry-head">
+      <div><span class="eyebrow" id="formEyebrow">MỚI</span><h2 id="formTitle">Thêm kết quả test</h2><div class="test-entry-help">Nhập thông tin Burn Test, sau đó lưu để đưa vào nhật ký QC.</div></div>
+      <button type="button" class="modal-close" id="closeTestEntryBtn" title="Đóng">✕</button>
+    </div>
+    <div class="test-entry-body">
+      <form class="entry" id="entryForm">
+        <input type="hidden" id="edit_id" value="">
+        <fieldset>
+          <legend>Đơn hàng</legend>
+          <div class="field">
+            <label for="po_id">Tìm đơn hàng (PO)</label>
+            <div class="po-search-control">
+              <input type="search" id="po_id" placeholder="Nhập mã PO hoặc tên khách hàng…" autocomplete="off" aria-autocomplete="list" aria-controls="poSearchResults" required>
+              <div id="poSearchResults" class="po-search-results" role="listbox" aria-label="Đơn hàng phù hợp" hidden></div>
+            </div>
+            <small id="poSearchStatus" class="po-search-status" aria-live="polite">Nhập mã PO hoặc tên khách để tìm đơn hàng.</small>
+            <input type="hidden" id="po_id_value" value="">
+          </div>
+          <div id="poProductBrowser" class="po-product-browser" hidden>
+            <div class="po-product-browser-head">
+              <b id="poProductBrowserTitle">Mã sản phẩm trong đơn hàng</b>
+              <div class="po-product-browser-head-actions"><small id="poProductBrowserCount" aria-live="polite"></small><button type="button" class="btn btn-ghost po-untested-toggle" id="poUntestedToggle" aria-pressed="false" disabled>Chỉ mã chưa test</button></div>
+            </div>
+            <div id="poProductChoices" class="po-product-choices" role="list" aria-label="Mã sản phẩm trong đơn hàng"></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Thông tin sản phẩm</legend>
+          <div class="field mono"><label for="product_code">Mã sản phẩm (Product Code)</label><input type="text" id="product_code" list="product_code_options" placeholder="VD: 22010AN" required autocomplete="off"><datalist id="product_code_options"></datalist><small id="product_code_hint" style="display:none;margin-top:4px;color:var(--copper-dark);font-size:10.5px;"></small></div>
+          <div class="field-row"><div class="field"><label for="diameter">Đường kính (mm)</label><input type="number" step="0.1" id="diameter" placeholder="70"></div><div class="field"><label for="height">Chiều cao (mm)</label><input type="number" step="0.1" id="height" placeholder="80"></div></div>
+          <div class="field-row"><div class="field"><label for="color">Màu (Color)</label><input type="text" id="color" placeholder="WHITE"></div><div class="field"><label for="frag">Mùi hương (Frag)</label><input type="text" id="frag" placeholder="ABC"></div></div>
+          <div class="field"><label for="wick">Loại tim (Wick)</label><input type="text" id="wick" placeholder="T27"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Thông số test đốt</legend>
+          <div class="field"><label for="temperature">Nhiệt độ (°C)</label><input type="number" step="1" id="temperature" placeholder="20"></div>
+          <div class="field-row"><div class="field"><label for="start_datetime">Start — Ngày giờ bắt đầu</label><input type="datetime-local" id="start_datetime"></div><div class="field"><label for="end_datetime">End — Ngày giờ kết thúc</label><input type="datetime-local" id="end_datetime"></div></div>
+          <div class="field"><label for="total_burn_time">Total Burn Time</label><input type="text" id="total_burn_time" placeholder="Nhấp để nhập log theo ngày" readonly title="Nhấp để nhập log giờ đốt theo ngày" style="cursor:pointer"><small style="display:block;margin-top:4px;color:var(--ink-soft);font-size:10.5px;">Nhấp ô này để nhập giờ đốt từng ngày. Ô tổng bằng tổng các dòng trong bảng.</small></div>
+          <input type="hidden" id="daily_burn_logs" value="[]">
+          <input type="hidden" id="test_date" value="">
+          <div class="field-row"><div class="field"><label for="tester">Người test</label><input type="text" id="tester" placeholder="HIẾU"></div><div class="field"><label for="approved">Người duyệt</label><input type="text" id="approved" placeholder="QUYẾT"></div></div>
+        </fieldset>
+        <fieldset>
+          <legend>Kết quả</legend>
+          <div class="result-toggle">
+            <input type="radio" name="test_result" id="res_pending" value="PENDING" checked><label for="res_pending" class="pending">⏳ PENDING</label>
+            <input type="radio" name="test_result" id="res_pass" value="PASS"><label for="res_pass" class="pass">✓ PASS</label>
+            <input type="radio" name="test_result" id="res_fail" value="FAIL"><label for="res_fail" class="fail">✕ FAIL</label>
+            <input type="radio" name="test_result" id="res_burning" value="BURNING"><label for="res_burning" class="burning">🔥 BURNING</label>
+          </div>
+          <div id="qcEvaluationBox" class="qc-eval-box" style="display:none"></div>
+        </fieldset>
+        <button type="submit" class="btn" id="submitBtn">Lưu kết quả test</button>
+        <button type="button" class="btn btn-ghost" id="cancelEditBtn" style="display:none;">Hủy chỉnh sửa</button>
+        <div class="msg" id="formMsg"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="dailyBurnLogModal" role="dialog" aria-modal="true" aria-labelledby="dailyBurnLogTitle">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head">
+      <div><h3 id="dailyBurnLogTitle">Log thời gian đốt từng ngày</h3><small>Nhập ngày và số giờ đốt</small></div>
+      <button type="button" class="icon-btn" id="closeDailyBurnLogBtn" aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:minmax(150px,1fr) minmax(130px,.7fr) auto;gap:10px;align-items:end">
+        <div class="field"><label for="dailyBurnLogDate">Ngày</label><input type="date" id="dailyBurnLogDate"></div>
+        <div class="field"><label for="dailyBurnLogHours">Số giờ đốt</label><input type="number" id="dailyBurnLogHours" min="0" step="0.01" placeholder="VD: 6"></div>
+        <button type="button" class="btn" id="dailyBurnLogAddBtn">＋ Thêm ngày</button>
+      </div>
+      <small style="display:block;margin-top:6px;color:var(--ink-soft);font-size:10.5px">Tối đa 10 dòng; chọn ngày đã có để cập nhật thời gian.</small>
+      <div style="overflow:auto;max-height:70vh;margin-top:6px">
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #e3ebf0">Ngày</th><th style="text-align:right;padding:8px;border-bottom:1px solid #e3ebf0">Số giờ</th><th style="width:44px;padding:8px;border-bottom:1px solid #e3ebf0"></th></tr></thead>
+          <tbody id="dailyBurnLogBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;color:#44515b">Tổng giờ: <b id="dailyBurnLogTotal">0 giờ</b></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="btn" id="applyDailyBurnLogBtn">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="view-master" class="hidden">
+  <div class="master-hero">
+    <div><h1>🪙 Khách hàng & PO</h1><p>Quản lý tập trung khách hàng và đơn hàng trước khi nhập Test đốt.</p></div>
+    <div class="master-stats">
+      <div class="master-stat"><b id="masterClientCount">0</b><span>Khách hàng</span></div>
+      <div class="master-stat"><b id="masterPoCount">0</b><span>PO</span></div>
+      <div class="master-stat"><b id="masterTestCount">0</b><span>Test đã có</span></div>
+    </div>
+  </div>
+  <div class="master-grid">
+    <section class="master-panel">
+      <div class="master-panel-head"><div><h3>👤 Khách hàng</h3><small>Danh sách khách hàng</small></div><button type="button" class="btn btn-ghost" id="masterClientNewBtn" style="width:auto;margin:0;">＋ Thêm</button></div>
+      <div class="master-form" id="masterClientForm" style="display:none;">
+        <div class="master-form-grid customer">
+          <div class="field"><label for="masterClientName">Tên khách hàng *</label><input id="masterClientName" type="text" placeholder="VD: CBE"></div>
+          <div class="field"><label for="masterClientCode">Mã khách hàng</label><input id="masterClientCode" type="text" placeholder="VD: CBE001"></div>
+          <div class="field"><label for="masterClientContact">Người liên hệ</label><input id="masterClientContact" type="text" placeholder="Tên người liên hệ"></div>
+          <div class="field"><label for="masterClientStatus">Trạng thái</label><select id="masterClientStatus"><option value="ACTIVE">Đang hợp tác</option><option value="INACTIVE">Tạm dừng</option></select></div>
+          <div class="field"><label for="masterClientEmail">Email</label><input id="masterClientEmail" type="email" placeholder="email@example.com"></div>
+          <div class="field"><label for="masterClientPhone">Số điện thoại</label><input id="masterClientPhone" type="text"></div>
+          <div class="field"><label for="masterClientCountry">Quốc gia / khu vực</label><input id="masterClientCountry" type="text"></div>
+          <div class="field"><label for="masterClientAddress">Địa chỉ</label><input id="masterClientAddress" type="text"></div>
+          <div class="field" style="grid-column:1/-1"><label for="masterClientNote">Ghi chú</label><input id="masterClientNote" type="text" placeholder="Yêu cầu hoặc đặc thù của khách hàng"></div>
+        </div>
+        <div class="master-form-actions"><button type="button" class="btn" id="masterClientSaveBtn" style="width:auto;margin:0;">Lưu</button><button type="button" class="btn btn-ghost" id="masterClientCancelBtn" style="width:auto;margin:0;">Hủy</button></div>
+        <div class="msg" id="masterClientMsg"></div>
+      </div>
+      <div class="master-search"><input id="masterClientSearch" type="text" placeholder="🔎 Tìm khách hàng..."></div>
+      <div class="master-table-wrap"><table class="master-table"><thead><tr><th>Khách hàng</th><th>PO</th><th>Thao tác</th></tr></thead><tbody id="masterClientBody"></tbody></table></div>
+      <div class="master-list-foot"><span id="masterClientPageInfo">0 khách hàng</span><div class="master-pagination"><button type="button" class="icon-btn" id="masterClientPrev">‹</button><span id="masterClientPageLabel">1 / 1</span><button type="button" class="icon-btn" id="masterClientNext">›</button></div></div>
+    </section>
+    <section class="master-panel">
+      <div class="master-panel-head"><div><h3>📄 Purchase Order</h3><small>PO theo từng khách hàng</small></div><button type="button" class="btn btn-ghost" id="masterPoNewBtn" style="width:auto;margin:0;">＋ Thêm PO</button></div>
+      <div class="master-form" id="masterPoForm" style="display:none;">
+        <div class="master-form-grid po">
+          <div class="field"><label for="masterPoCustomer">Khách hàng</label><select id="masterPoCustomer"></select></div>
+          <div class="field"><label for="masterPoName">Tên PO *</label><input id="masterPoName" type="text" placeholder="VD: YN26-0151"></div>
+          <div class="field"><label for="masterPoDate">Ngày PO</label><input id="masterPoDate" type="date"></div>
+          <div class="field"><label for="masterPoDue">Hạn hoàn thành</label><input id="masterPoDue" type="date"></div>
+          <div class="field"><label for="masterPoStatus">Trạng thái</label><select id="masterPoStatus"><option value="NEW">Mới</option><option value="TESTING">Đang test</option><option value="WAITING_APPROVAL">Chờ duyệt</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option><option value="DELIVERED">Đã giao</option><option value="CANCELLED">Đã hủy</option></select></div>
+          <div class="field"><label for="masterPoOwner">Người phụ trách</label><input id="masterPoOwner" type="text" placeholder="VD: Hiếu"></div>
+          <div class="field" style="grid-column:span 2"><label for="masterPoNote">Ghi chú</label><input id="masterPoNote" type="text" placeholder="Yêu cầu đặc biệt của PO"></div>
+        </div>
+        <div class="master-form-actions" style="margin-top:8px"><button type="button" class="btn" id="masterPoSaveBtn" style="width:auto;margin:0;">Lưu</button><button type="button" class="btn btn-ghost" id="masterPoCancelBtn" style="width:auto;margin:0;">Hủy</button></div>
+        <div class="msg" id="masterPoMsg"></div>
+      </div>
+      <div class="master-search" style="display:grid;grid-template-columns:1fr 170px 170px;gap:8px">
+        <select id="masterPoFilter"><option value="">Tất cả khách hàng</option></select>
+        <select id="masterPoStatusFilter"><option value="">Tất cả trạng thái</option><option value="NEW">Mới</option><option value="TESTING">Đang test</option><option value="WAITING_APPROVAL">Chờ duyệt</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option><option value="DELIVERED">Đã giao</option><option value="CANCELLED">Đã hủy</option></select>
+        <input id="masterPoSearch" type="search" placeholder="🔎 Tìm PO...">
+      </div>
+      <div class="master-table-wrap"><table class="master-table"><thead><tr><th>PO</th><th>Khách hàng</th><th>Tiến độ</th><th>PASS / FAIL</th><th>Hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="masterPoBody"></tbody></table></div>
+      <div class="master-list-foot"><span id="masterPoPageInfo">0 PO</span><div class="master-pagination"><button type="button" class="icon-btn" id="masterPoPrev">‹</button><span id="masterPoPageLabel">1 / 1</span><button type="button" class="icon-btn" id="masterPoNext">›</button></div></div>
+    </section>
+  </div>
+</main>
+
+<main id="view-weekly" class="hidden">
+  <div class="card">
+    <div class="card-head">
+      <div><span class="weekly-title-icon">📊</span><div><span class="eyebrow">QC WEEKLY REPORT</span><h2 style="margin-top:4px;">Tổng hợp kết quả test theo tuần</h2></div></div>
+    </div>
+    <div class="weekly-toolbar">
+      <div class="toolbar-group filter">
+        <div class="field"><label for="weeklyFrom">Từ ngày</label><input type="date" id="weeklyFrom"></div>
+        <div class="field"><label for="weeklyTo">Đến ngày</label><input type="date" id="weeklyTo"></div>
+        <div class="field"><label for="weeklyFilterCustomer">Khách hàng</label><select id="weeklyFilterCustomer"><option value="">Tất cả</option></select></div>
+        <div class="field"><label for="weeklyFilterPo">PO</label><select id="weeklyFilterPo"><option value="">Tất cả PO</option></select></div>
+        <div class="field"><label for="weeklyFilterProduct">Mã hàng</label><input type="search" id="weeklyFilterProduct" placeholder="Nhập mã hàng"></div>
+        <div class="field"><label for="weeklyFilterTester">Người test</label><input type="search" id="weeklyFilterTester" placeholder="Nhập người test"></div>
+        <div class="field"><label for="weeklyFilterResult">Kết quả</label><select id="weeklyFilterResult" data-i18n-options><option value="">Tất cả</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option><option value="PENDING">Pending</option><option value="BURNING">🔥 BURNING</option></select></div>
+        <button type="button" class="btn" id="weeklyLoadBtn">⌕ Tìm</button>
+      </div>
+      <div class="toolbar-group export">
+        <button type="button" class="btn weekly-excel" id="weeklyXlsxBtn">▣ Excel</button>
+        <button type="button" class="btn weekly-pdf" id="weeklyPdfBtn">▤ PDF</button>
+        <button type="button" class="btn weekly-refresh" onclick="loadWeeklyReport()">⟳ Làm mới</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="weekly-compare" id="weeklyCompare"></div>
+
+  <div class="weekly-grid">
+    <div class="weekly-metric pass"><small>✓ Đạt (PASS)</small><b id="weeklyPass" style="color:#2F9A55">0</b><span class="metric-sub">Tỷ lệ: <span id="weeklyPassRate">0.0%</span></span></div>
+    <div class="weekly-metric fail"><small>✕ Không đạt (FAIL)</small><b id="weeklyFail" style="color:#D93A34">0</b><span class="metric-sub">Cần kiểm tra / xử lý</span></div>
+    <div class="weekly-metric pending"><small>◷ Pending</small><b id="weeklyPending" style="color:#C9920A">0</b><span class="metric-sub">Đang chờ kết quả</span></div>
+    <div class="weekly-metric burning"><small>🔥 BURNING</small><b id="weeklyBurning" style="color:#D96800">0</b><span class="metric-sub">Đang thực hiện Burn Test</span></div>
+    <div class="weekly-metric total"><small>🧪 Tổng test</small><b id="weeklyTotal" style="color:#2178D4">0</b><span class="metric-sub">100% dữ liệu trong kỳ</span></div>
+  </div>
+
+  <div class="weekly-insights" id="weeklyInsights"></div>
+  <div class="weekly-warning" id="weeklyWarning"></div>
+
+  <div class="card">
+    <div class="card-head"><h2>Biểu đồ kết quả theo ngày</h2><span class="eyebrow" id="weeklyRangeLabel">—</span></div>
+    <div class="weekly-chart-wrap">
+      <div class="weekly-chart-canvas-wrap">
+        <canvas id="weeklyChartCanvas" aria-label="Biểu đồ kết quả theo ngày"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <div class="card-head"><h2>Xu hướng tỷ lệ PASS</h2><span class="eyebrow" id="weeklyTrendLabel">—</span></div>
+    <div class="weekly-trend-wrap" id="weeklyTrendWrap">
+      <div class="weekly-trend-canvas-wrap">
+        <canvas id="weeklyTrendCanvas" aria-label="Xu hướng tỷ lệ PASS theo ngày"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <div class="card-head"><h2>Chi tiết kết quả theo ngày</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ngày</th><th>Tổng</th><th>PASS</th><th>FAIL</th><th>Pending</th><th>BURNING</th><th>Tỷ lệ đạt</th></tr></thead>
+        <tbody id="weeklyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <div class="card-head"><h2>🏆 Top PO trong kỳ</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>PO</th><th>Khách hàng</th><th>Tổng</th><th>PASS</th><th>FAIL</th><th>Tỷ lệ PASS</th></tr></thead>
+        <tbody id="weeklyPoBody"></tbody>
+      </table>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px" class="weekly-analysis-grid">
+      <div class="card">
+        <div class="card-head"><h2>⚠ Nguyên nhân / ghi chú FAIL</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Nội dung</th><th>Số lần</th></tr></thead><tbody id="weeklyFailReasonBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>🔻 Top mã hàng có nhiều FAIL</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Mã hàng</th><th>FAIL</th><th>Tổng test</th><th>Tỷ lệ FAIL</th></tr></thead><tbody id="weeklyFailProductBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="view-products" class="hidden">
+  <div class="product-list-page">
+    <div class="product-page-head">
+      <div><div class="module-title" style="margin-bottom:4px;"><div><h2>📦 Sản phẩm</h2><p>Danh sách mã hàng theo PO</p></div></div></div>
+      <div class="product-head-actions">
+        <button type="button" class="btn" id="prod_open_add_btn">＋ Thêm</button>
+        <button type="button" class="btn btn-ghost" onclick="switchView('photo-capture')">📷 Chụp ảnh test</button>
+        <button type="button" class="btn btn-ghost" id="prod_open_import_btn">⇩ Import</button>
+        <button type="button" class="btn btn-ghost" id="prod_refresh_btn">↻ Tải lại</button>
+      </div>
+    </div>
+    <div class="product-summary-row">
+      <div class="product-summary-card"><span>Danh sách</span><b id="prod_count_label">0</b><small>sản phẩm</small></div>
+      <div class="product-summary-card"><span>PO đang dùng</span><b id="prod_po_count_label">0</b><small>PO</small></div>
+      <div class="product-summary-card"><span>Đang xem</span><b id="prod_page_label_top">1 / 1</b><small>trang</small></div>
+    </div>
+    <div class="card product-list-card">
+      <div class="card-head"><h2>Danh sách sản phẩm</h2><span class="eyebrow">MASTER</span></div>
+     <div class="filters product-filters">
+  <input type="search" id="prod_filter_po_search" class="product-po-search" list="prod_filter_po_options" placeholder="Gõ để tìm đơn hàng / PO..." aria-label="Tìm và chọn đơn hàng / PO" autocomplete="off">
+  <datalist id="prod_filter_po_options"></datalist>
+  <label class="product-untested-filter"><input type="checkbox" class="product-untested-checkbox" id="prod_filter_untested"> Chỉ mã chưa test</label>
+  <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:240px">
+    <input type="text" id="prod_filter_code" placeholder="🔎 Tìm mã hàng, PO, size, màu, hương, wick" style="width:100%">
+    <span id="prod_search_hint" style="display:none;font-size:11.5px;color:#4d5963;white-space:nowrap"></span>
+  </div>
+  <div class="product-head-actions">
+          <button type="button" class="btn btn-ghost" id="prod_select_all_btn">☑ Chọn tất cả</button>
+          <button type="button" class="btn btn-ghost" id="prod_clear_selection_btn">☐ Bỏ chọn</button>
+          <button type="button" class="btn" id="prod_copy_selected_btn">📋 Copy sang PO</button>
+          <button type="button" class="btn" id="prod_report_btn">📤 Xuất</button>
+          <button type="button" class="btn" id="prod_labels_btn">🗂️ Tem PDF</button>
+          <button type="button" class="btn" id="prod_labels_xlsx_btn">📄 Tem Excel</button>
+          <button type="button" class="btn btn-ghost" id="prod_customer_codes_xlsx_btn" title="In mã PO khách và mã khách hàng theo mẫu A5">📋 Mã PO khách / SKU</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:42px"><input type="checkbox" id="prod_select_all" aria-label="Chọn tất cả"></th><th>Mã SP</th><th>Ảnh</th><th>PO</th><th>Mã PO khách</th><th>Khách hàng</th><th>Mã khách hàng</th><th>Size</th><th>Weight</th><th>Wick</th><th>Color</th><th>Fragrance</th><th>Ø (mm)</th><th>H (mm)</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+          <tbody id="prod_table_body"><tr><td colspan="16" class="empty-state">Đang tải dữ liệu…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="list-foot"><span id="prod_count_footer">0 sản phẩm</span><div class="pagination numbered-pagination" id="prod_pagination" aria-label="Phân trang sản phẩm"></div></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay product-modal-overlay" id="productAddModal">
+  <div class="modal product-form-modal">
+    <div class="modal-head"><div><h2 id="productAddTitle">＋ Thêm</h2><div class="modal-meta" id="productAddSubtitle">Nhập thông tin sản phẩm mới</div></div><button type="button" class="modal-close" id="productAddClose">×</button></div>
+    <div class="product-modal-body">
+      <input type="hidden" id="prod_edit_id" value="">
+      <div class="product-form-section-title">Thông tin cơ bản</div>
+      <div class="field-row"><div class="field"><label for="prod_add_po">PO <span class="required">*</span></label><select id="prod_add_po"></select></div><div class="field mono"><label for="prod_add_code">Mã sản phẩm <span class="required">*</span></label><input type="text" id="prod_add_code" placeholder="VD: 22017BK-2"></div></div>
+      <div class="field-row"><div class="field mono"><label for="prod_add_customer_po_code">Mã PO khách</label><input type="text" id="prod_add_customer_po_code"></div><div class="field mono"><label for="prod_add_customer_code">Mã khách hàng</label><input type="text" id="prod_add_customer_code"></div></div>
+      <div class="field-row"><div class="field"><label for="prod_add_size">Size</label><input type="text" id="prod_add_size" placeholder="1000x90xH10mm"></div><div class="field"><label for="prod_add_weight">Weight</label><input type="number" step="0.01" id="prod_add_weight" placeholder="180"></div></div>
+      <div class="field-row"><div class="field"><label for="prod_add_wick">Wick</label><input type="text" id="prod_add_wick" placeholder="T18"></div><div class="field"><label for="prod_add_color">Color</label><input type="text" id="prod_add_color" placeholder="White"></div></div>
+      <div class="field"><label for="prod_add_frag">Fragrance</label><input type="text" id="prod_add_frag" placeholder="F24-1041 Date Night"></div>
+      <div class="field-row"><div class="field"><label for="prod_add_diameter">Đường kính (mm)</label><input type="text" id="prod_add_diameter" readonly placeholder="Tự tách từ Size" class="readonly-field"></div><div class="field"><label for="prod_add_height">Chiều cao (mm)</label><input type="text" id="prod_add_height" readonly placeholder="Tự tách từ Size" class="readonly-field"></div></div>
+      <div class="field"><label for="prod_add_notes">Ghi chú</label><input type="text" id="prod_add_notes" placeholder="Không bắt buộc"></div>
+      <div class="field"><label>Ảnh sản phẩm</label><div class="product-image-dropzone" id="prod_image_dropzone" role="button" tabindex="0" aria-label="Thêm ảnh sản phẩm"><div class="product-image-prompt"><b>Kéo thả ảnh vào đây</b>hoặc bấm để chọn JPG, PNG, WEBP, GIF</div><img class="product-image-preview" id="prod_image_preview" alt="Ảnh sản phẩm xem trước"><button type="button" class="btn btn-ghost product-image-remove" id="prod_image_remove_btn">Gỡ ảnh</button><input type="file" id="prod_image_file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div></div>
+      <div class="product-modal-footer"><div class="msg" id="prod_add_msg"></div><div class="product-modal-actions"><button type="button" class="btn btn-ghost" id="productAddCancel">Hủy</button><button type="button" class="btn" id="prod_add_btn">✓ Lưu</button></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay product-modal-overlay" id="productDetailsModal" role="dialog" aria-modal="true" aria-labelledby="productDetailsTitle">
+  <div class="modal product-details-modal">
+    <div class="modal-head">
+      <div><h2 id="productDetailsTitle">ℹ Thông tin sản phẩm</h2><div class="modal-meta" id="productDetailsSubtitle">Thông tin mở rộng từ đơn hàng</div></div>
+      <button type="button" class="modal-close" onclick="closeProductDetailsModal()" aria-label="Đóng">×</button>
+    </div>
+    <div class="modal-body" id="productDetailsContent"><div class="empty-state">Đang tải thông tin…</div></div>
+  </div>
+</div>
+
+<div class="modal-overlay product-modal-overlay" id="productCopyModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-head">
+      <div><h2>📋 Copy mã hàng sang PO</h2><div class="modal-meta" id="productCopySubtitle">Chọn PO đích hoặc tạo PO mới</div></div>
+      <button type="button" class="modal-close" id="productCopyClose">×</button>
+    </div>
+    <div class="product-modal-body">
+      <div class="field-row">
+        <div class="field">
+          <label for="productCopyTargetPo">PO đích</label>
+          <select id="productCopyTargetPo"></select>
+        </div>
+        <div class="field" style="align-self:end">
+          <button type="button" class="btn btn-ghost" id="productCopyToggleNew" style="width:auto;margin:0">＋ Tạo PO mới</button>
+        </div>
+      </div>
+      <div id="productCopyNewPoFields" class="field-row" style="display:none">
+        <div class="field"><label for="productCopyCustomer">Khách hàng *</label><select id="productCopyCustomer"></select></div>
+        <div class="field"><label for="productCopyPoNumber">Số PO mới *</label><input type="text" id="productCopyPoNumber" placeholder="VD: YN26-0152"></div>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Mã hàng sẽ copy</label>
+        <div id="productCopyPreview" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff"></div>
+      </div>
+      <div class="msg" id="productCopyMsg"></div>
+      <div class="product-modal-footer">
+        <div></div>
+        <div class="product-modal-actions">
+          <button type="button" class="btn btn-ghost" id="productCopyCancel">Hủy</button>
+          <button type="button" class="btn" id="productCopySubmit">✓ Copy mã hàng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="product-lightbox" id="productImageLightbox" role="dialog" aria-modal="true" aria-label="Ảnh sản phẩm"><button type="button" class="product-lightbox-close" id="productLightboxClose" aria-label="Đóng">×</button><img id="productLightboxImage" alt="Ảnh sản phẩm"></div>
+
+<div class="modal-overlay product-modal-overlay" id="productImportModal">
+  <div class="modal product-import-modal">
+    <div class="modal-head"><div><h2>⇩ Import Excel</h2><div class="modal-meta">Tạo Customer / PO / Product còn thiếu</div></div><button type="button" class="modal-close" id="productImportClose">×</button></div>
+    <div class="product-modal-body">
+      <div class="import-dropzone" id="prodImportDropzone"><div class="import-drop-icon">⇧</div><div><b>Chọn file Excel</b><p>Hỗ trợ .xlsx / .xls</p></div><input type="file" id="prod_import_file" accept=".xlsx,.xls"><button type="button" class="btn btn-ghost" id="prod_choose_file_btn">Chọn file</button></div>
+      <div class="import-file-name" id="prod_import_file_name">Chưa chọn file</div>
+      <div class="import-help-box"><b>Quy tắc import</b><div>• Nhận diện theo tiêu đề cột (Khách hàng, PO, Mã hàng, Size, Weight, Wick, Color, Hương)</div><div>• A = Khách hàng &nbsp; • B = PO &nbsp; • E = Mã PO khách &nbsp; • F = Ảnh nhúng theo dòng</div><div>• H = Mã khách hàng &nbsp; • I = Mã hàng ưu tiên, G = dự phòng</div><div>• M = Size &nbsp; • S = Weight &nbsp; • X = Wick &nbsp; • Y = Color &nbsp; • AB = Hương</div></div>
+      <div class="import-result-box" id="prod_import_msg">Sau khi chọn file, bấm <b>Import</b> để bắt đầu.</div>
+      <div class="product-modal-footer"><div></div><div class="product-modal-actions"><button type="button" class="btn btn-ghost" id="productImportCancel">Hủy</button><button type="button" class="btn" id="prod_import_btn">⇩ Import</button></div></div>
+    </div>
+  </div>
+</div>
+
+<main id="view-settings" class="hidden">
+  <div class="layout">
+    <div class="module-title"><div><h2>🛠️ Cài đặt hệ thống</h2><p>Quản trị cấu hình QC, tiêu chuẩn, báo cáo, ảnh và sao lưu dữ liệu.</p></div></div>
+    <div class="settings-nav" id="settingsNav">
+      <button type="button" data-section="company" class="active" onclick="switchSettingsSection('company')">🏭 Nhà máy</button>
+      <button type="button" data-section="burn" onclick="switchSettingsSection('burn')">🧪 Burn Test</button>
+      <button type="button" data-section="standards" onclick="switchSettingsSection('standards')">📏 Tiêu chuẩn</button>
+      <button type="button" data-section="photos" onclick="switchSettingsSection('photos')">📷 Ảnh</button>
+      <button type="button" data-section="reports" onclick="switchSettingsSection('reports')">📄 Báo cáo</button>
+      <button type="button" data-section="backup" onclick="switchSettingsSection('backup')">💾 Backup</button>
+      <button type="button" data-section="users" onclick="switchSettingsSection('users')">👥 Người dùng</button>
+      <button type="button" data-section="audit" onclick="switchSettingsSection('audit')">🔐 Audit Log</button>
+    </div>
+
+    <div class="settings-panel active" data-settings-section="company">
+      <div class="settings-section-title">🏭 Thông tin nhà máy <small>Thông tin dùng chung trên hệ thống và báo cáo</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card"><div class="settings-head"><h3>🏭 Thông tin nhà máy</h3><span class="eyebrow">Company</span></div><div class="settings-body"><div class="settings-form">
+          <div><label>Tên công ty</label><input id="set_company" placeholder="ISUN / Company"></div><div><label>Tên nhà máy</label><input id="set_factory" placeholder="Factory Vietnam"></div>
+          <div class="wide"><label>Địa chỉ</label><input id="set_address"></div><div><label>Email QC</label><input id="set_email"></div><div><label>Số điện thoại</label><input id="set_phone"></div><div><label>Người phụ trách QC</label><input id="set_qc_manager"></div>
+        </div><div class="settings-actions"><button class="btn" onclick="saveAppSettings()">💾 Lưu cấu hình</button></div></div></section>
+      </div>
+    </div>
+
+    <div class="settings-panel" data-settings-section="burn">
+      <div class="settings-section-title">🧪 Cấu hình Burn Test <small>Thiết lập mặc định cho quá trình test</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card"><div class="settings-head"><h3>🧪 Cấu hình Burn Test</h3></div><div class="settings-body"><div class="settings-form">
+          <div><label>Thời gian test mặc định (phút)</label><input id="set_burn_duration" type="number" min="1"></div><div><label>Khoảng ghi log (phút)</label><input id="set_log_interval" type="number" min="1"></div>
+          <div><label>Đơn vị trọng lượng</label><input id="set_weight_unit" value="g"></div><div><label>Đơn vị nhiệt độ</label><input id="set_temp_unit" value="°C"></div>
+          <div><label>Flame Height unit</label><input id="set_flame_unit" value="mm"></div><div><label>Số ảnh tối đa / test</label><input id="set_photo_max" type="number" min="1" max="20"></div>
+        </div><div class="settings-actions"><button class="btn" onclick="saveAppSettings()">💾 Lưu cấu hình</button></div></div></section>
+      </div>
+    </div>
+
+    <div class="settings-panel" data-settings-section="standards">
+      <div class="settings-section-title">📏 Tiêu chuẩn & giới hạn QC <small>Quản lý Min / Max và tiêu chí đánh giá</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card full">
+          <div class="settings-head"><h3>📏 Tiêu chuẩn & giới hạn QC</h3><button class="btn btn-ghost" onclick="addStandardRow()">+ Thêm tiêu chuẩn</button></div>
+          <div class="settings-body">
+            <div id="standardFormBox" style="display:none" class="standard-form">
+              <div><label>Khách hàng</label><select id="std_customer"><option value="">— Áp dụng chung (mọi khách) —</option></select></div><div><label>Tên tiêu chuẩn</label><input id="std_name" placeholder="EN 15493"></div><div><label>Tiêu chí</label><input id="std_criterion" placeholder="Flame Height"></div><div><label>Min</label><input id="std_min"></div><div><label>Max</label><input id="std_max"></div><div><label>Đơn vị</label><select id="std_unit"><option value="">— Chọn đơn vị —</option></select></div><button class="btn" onclick="saveStandard()">Lưu</button>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><label style="font-size:12px;color:var(--ink-soft);">Lọc theo khách hàng:</label><select id="stdFilterCustomer" onchange="loadStandards()" style="min-width:220px;"><option value="">Tất cả khách hàng</option></select></div>
+            <div class="settings-table-wrap" style="margin-top:12px"><table class="settings-table"><thead><tr><th>Khách hàng</th><th>Tiêu chuẩn</th><th>Tiêu chí</th><th>Min</th><th>Max</th><th>Đơn vị</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead><tbody id="standardsBody"><tr><td colspan="9" class="module-empty">Đang tải...</td></tr></tbody></table></div>
+            <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><div class="settings-head"><h3>📐 Danh mục đơn vị</h3><button class="btn btn-ghost" onclick="addUnitRow()">+ Thêm đơn vị</button></div><div id="unitFormBox" style="display:none;grid-template-columns:1fr 2fr auto;gap:7px;align-items:end;margin:10px 0"><div><label>Mã đơn vị</label><input id="unit_code" placeholder="°C"></div><div><label>Tên đơn vị</label><input id="unit_name" placeholder="Độ C"></div><button class="btn" onclick="saveUnit()">Lưu</button></div><div class="settings-table-wrap"><table class="settings-table"><thead><tr><th>Mã</th><th>Tên đơn vị</th><th>Trạng thái</th><th></th></tr></thead><tbody id="unitsBody"><tr><td colspan="4" class="module-empty">Đang tải...</td></tr></tbody></table></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="settings-panel" data-settings-section="photos">
+      <div class="settings-section-title">📷 Cấu hình ảnh <small>Quản lý lưu trữ và chất lượng ảnh</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card"><div class="settings-head"><h3>📷 Cấu hình ảnh</h3></div><div class="settings-body"><div class="settings-form">
+          <div class="wide"><label>Thư mục lưu ảnh</label><input id="set_upload_dir" placeholder="uploads"></div><div><label>Chiều rộng ảnh tối đa (px)</label><input id="set_photo_width" type="number" min="640"></div><div><label>Chất lượng JPG</label><input id="set_photo_quality" type="number" min="40" max="100"></div><div><label>Tự động nén ảnh</label><select id="set_photo_compress" data-i18n-options><option value="1">Có</option><option value="0">Không</option></select></div><div><label>Hiển thị ảnh trong PDF</label><select id="set_report_photos" data-i18n-options><option value="1">Có</option><option value="0">Không</option></select></div>
+        </div><div class="settings-actions"><button class="btn" onclick="saveAppSettings()">💾 Lưu cấu hình</button></div></div></section>
+      </div>
+    </div>
+
+    <div class="settings-panel" data-settings-section="reports">
+      <div class="settings-section-title">📄 Cấu hình báo cáo <small>Burn Test / Weekly</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card"><div class="settings-head"><h3>📄 Cấu hình báo cáo</h3><span class="eyebrow">Áp dụng Burn Test / Weekly</span></div><div class="settings-body"><div class="settings-form">
+          <div class="wide"><label>Logo trên báo cáo (PNG/JPG/WEBP, tối đa 5MB)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="set_report_logo" type="file" accept="image/png,image/jpeg" style="flex:1;min-width:220px"><button type="button" class="btn btn-ghost" onclick="uploadReportLogo()">⬆ Tải logo</button><button type="button" class="btn btn-ghost" onclick="removeReportLogo()">🗑 Xóa logo</button><span id="reportLogoStatus" class="settings-note" style="margin:0">Chưa có logo</span></div><img id="reportLogoPreview" alt="Logo báo cáo" style="display:none;max-width:180px;max-height:70px;margin-top:9px;border:1px solid #e1e6ea;border-radius:5px;padding:5px;object-fit:contain">          </div><div><label>Tên báo cáo</label><input id="set_report_title" value="BURN TEST QC REPORT"></div><div><label>Footer</label><input id="set_report_footer"></div><div><label>Người lập</label><input id="set_report_prepared"></div><div><label>Người duyệt</label><input id="set_report_approved"></div><div><label>Hiển thị biểu đồ</label><select id="set_report_chart" data-i18n-options><option value="1">Có</option><option value="0">Không</option></select></div><div><label>Hiển thị chữ ký</label><select id="set_report_signature" data-i18n-options><option value="1">Có</option><option value="0">Không</option></select></div>
+        </div><div class="settings-actions"><button class="btn" onclick="saveAppSettings()">💾 Lưu cấu hình</button></div></div></section>
+      </div>
+    </div>
+
+    <div class="settings-panel" data-settings-section="backup">
+      <div class="settings-section-title">💾 Database & Backup <small>Bảo vệ và kiểm tra dữ liệu</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card full">
+          <div class="settings-head"><h3>💾 Database & Backup</h3><div class="settings-actions" style="margin:0"><button class="btn" onclick="settingsBackup()">💾 Backup ngay</button><button class="btn btn-ghost" onclick="checkDatabase()">🔍 Kiểm tra database</button></div></div>
+          <div class="settings-body"><div class="settings-health"><div class="health-box"><small>Database</small><b id="dbPathLabel">—</b></div><div class="health-box"><small>Dung lượng DB</small><b id="dbSizeLabel">—</b></div><div class="health-box"><small>Ảnh / uploads</small><b id="uploadSizeLabel">—</b></div><div class="health-box"><small>Số bản backup</small><b id="backupCountLabel">—</b></div><div class="health-box"><small>Giữ tối đa</small><b id="backupKeepLabel">—</b></div><div class="health-box"><small>Trạng thái</small><b id="dbHealthLabel">Chưa kiểm tra</b></div></div></div>
+        </section>
+        <section class="settings-card full">
+          <div class="settings-head"><h3>♻️ Khôi phục Backup</h3><div class="settings-actions" style="margin:0"><button class="btn btn-ghost" onclick="loadBackupList()">↻ Làm mới</button></div></div>
+          <div class="settings-body"><div class="settings-note" style="margin-bottom:10px">Mỗi lần Restore, hệ thống sẽ tự tạo safety backup. Sau khi restore xong, server sẽ tự dừng; hãy chạy lại start_server.bat.</div><div class="settings-table-wrap"><table class="settings-table"><thead><tr><th>Thời gian</th><th>Database</th><th>Uploads</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="backupBody"><tr><td colspan="5" class="module-empty">Đang tải...</td></tr></tbody></table></div></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="settings-panel" data-settings-section="users">
+      <div class="settings-section-title">👥 Quản lý người dùng <small>Tạo và phân quyền tài khoản truy cập hệ thống</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card full">
+          <div class="settings-head"><h3>👥 Danh sách tài khoản</h3><div class="settings-actions" style="margin:0"><button class="btn" onclick="openUserForm()">+ Thêm tài khoản</button><button class="btn btn-ghost" onclick="loadUsers()">↻ Làm mới</button></div></div>
+          <div class="settings-body">
+            <div id="userFormBox" style="display:none" class="standard-form">
+              <input type="hidden" id="user_edit_id">
+              <div><label>Tên tài khoản</label><input id="user_username" placeholder="VD: nhanvien1" autocomplete="off"></div>
+              <div><label>Mật khẩu <small id="user_pw_hint">(tối thiểu 6 ký tự)</small></label><input id="user_password" type="password" placeholder="••••••" autocomplete="new-password"></div>
+              <div><label>Vai trò</label><select id="user_role" data-i18n-options><option value="user">Người dùng (user)</option><option value="admin">Quản trị viên (admin)</option></select></div>
+              <button class="btn" onclick="saveUser()">Lưu</button>
+              <button class="btn btn-ghost" onclick="closeUserForm()">Hủy</button>
+            </div>
+            <div class="settings-table-wrap" style="margin-top:12px"><table class="settings-table"><thead><tr><th style="width:50px">ID</th><th>Tài khoản</th><th>Vai trò</th><th>Ngày tạo</th><th style="width:150px">Thao tác</th></tr></thead><tbody id="usersBody"><tr><td colspan="5" class="module-empty">Đang tải...</td></tr></tbody></table></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="settings-panel" data-settings-section="audit">
+      <div class="settings-section-title">🔐 Audit Log <small>Lịch sử thao tác hệ thống</small></div>
+      <div class="settings-panel-grid">
+        <section class="settings-card full"><div class="settings-head"><h3>🔐 Audit Log</h3><button class="btn btn-ghost" onclick="loadAuditLogs()">↻ Làm mới</button></div><div class="settings-body"><div class="settings-table-wrap"><table class="settings-table"><thead><tr><th>Thời gian</th><th>Hành động</th><th>Chi tiết</th></tr></thead><tbody id="auditBody"><tr><td colspan="3" class="module-empty">Đang tải...</td></tr></tbody></table></div></div></section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+   <div>
+  Burn Test Tracking API version 2.0 </div>
+  <div>Copyright © 2026 iSUN  Products Viet Nam Co.,Ltd.
+  <button type="button" id="backupNowBtn" onclick="backupNow()" style="background:none;border:none;color:var(--copper-dark);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0;">💾 Backup ngay</button>
+  <span id="backupStatus" style="margin-left:6px;"></span></div>  
+</footer>
+
+<div class="modal-overlay" id="importModal">
+  <div class="modal" style="max-width:900px;">
+    <div class="modal-head"><div><h2>Import dữ liệu nhanh</h2><div class="modal-meta"><span>Copy trực tiếp từ Excel và dán vào ô bên dưới</span></div></div><button class="modal-close" type="button" onclick="closeImportModal()">✕</button></div>
+    <div style="padding:20px;">
+      <div style="background:var(--paper);border:1px solid var(--line);padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:1.6;"><b>Cột hỗ trợ:</b> <code>Cus_Name</code> <code>PO_Name</code> <code>Product_Code</code> <code>Diameter</code> <code>Height</code> <code>Frag</code> <code>Color</code> <code>Wick</code></div>
+      <textarea id="importText" style="width:100%;min-height:260px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:3px;background:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:12px;" placeholder="Ví dụ:&#10;Cus_Name	PO_Name	Product_Code	Diameter	Height	Frag	Color	Wick&#10;CBE	YN26-0151	22488P	70	80	123	WHITE	T27"></textarea>
+      <div id="importPreview" style="margin-top:12px;font-size:12px;color:var(--ink-soft);"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;"><button type="button" class="btn btn-ghost" onclick="closeImportModal()">Hủy</button><button type="button" class="btn" id="doImportBtn">Import dữ liệu</button></div>
+      <div class="msg" id="importMsg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="samplePhotoViewerModal">
+  <div class="modal-window sample-photo-viewer-window">
+    <div class="modal-head"><div><h3 id="sampleViewerTitle">Ảnh test hàng mẫu</h3><small id="sampleViewerMeta">—</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" id="sampleViewerCaptureBtn" data-require-auth="1" onclick="captureSampleViewerPhoto()" style="width:auto;margin:0;padding:8px 12px;font-size:12px">📷 Chụp ảnh</button><button type="button" class="btn btn-ghost" id="sampleViewerAddPhotosBtn" data-require-auth="1" onclick="chooseSampleViewerPhotos()" style="width:auto;margin:0;padding:8px 12px;font-size:12px">＋ Thêm ảnh</button><button type="button" class="btn btn-ghost" id="sampleViewerRecordVideoBtn" data-require-auth="1" onclick="openSampleViewerVideoRecorder()" style="width:auto;margin:0;padding:8px 12px;font-size:12px">🎥 Quay video</button><button type="button" class="btn btn-ghost" id="sampleViewerUploadVideoBtn" data-require-auth="1" title="MP4, WEBM hoặc MOV · tối đa 30 giây / 150 MB" onclick="chooseSampleViewerVideo()" style="width:auto;margin:0;padding:8px 12px;font-size:12px">⬆ Tải video</button><input type="file" id="sampleViewerFileInput" accept="image/jpeg,image/png,image/webp,image/jpg" multiple hidden onchange="uploadSampleViewerPhotos(this.files);this.value=''"><input type="file" id="sampleViewerVideoFileInput" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" hidden onchange="uploadSelectedBurnTestVideo(this.files?.[0]);this.value=''"><button type="button" class="icon-btn" onclick="closeSamplePhotoViewer()" title="Đóng">✕</button></div></div>
+    <div class="modal-body">
+      <div id="sampleViewerDropZone" class="sample-viewer-drop-zone" data-require-auth="1" tabindex="0" role="button" aria-label="Kéo thả ảnh hoặc bấm để chọn nhiều ảnh">
+        <b>Kéo &amp; thả ảnh vào đây hoặc bấm để chọn nhiều ảnh</b>
+        <small>JPG / PNG / WEBP • Có thể tải nhiều ảnh cùng lúc</small>
+      </div>
+      <div id="sampleViewerGrid" class="sample-viewer-grid"></div>
+      <section id="sampleViewerVideosSection" class="sample-viewer-videos" hidden>
+        <h4>Video đã quay</h4>
+        <div id="sampleViewerVideoGrid" class="sample-viewer-grid sample-viewer-video-grid"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="imageModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-info"><h2 id="modalProductCode">—</h2><div class="modal-meta"><span>PO: <b id="modalPo">—</b></span><span>Start: <b id="modalStart">—</b></span><span>End: <b id="modalEnd">—</b></span><span>Tổng đốt: <b id="modalBurnTime">—</b></span><span>Nhiệt độ: <b id="modalTemp">—</b></span><span>Kết quả: <span id="modalResult"></span></span></div></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-require-auth="1" onclick="editCurrentModalTest()">✎ Sửa thông tin</button><button type="button" class="btn btn-ghost" id="exportPdfBtn" onclick="exportBurnTestPdf()">⬇ Xuất PDF</button><button type="button" class="btn btn-ghost" id="exportXlsxBtn" onclick="exportBurnTestXlsx()">⬇ Xuất Excel</button><button type="button" class="btn btn-ghost" id="exportXlsxNoPhotosBtn" onclick="exportBurnTestXlsx(false)">⬇ Excel không ảnh</button><button type="button" class="btn btn-ghost" id="exportXlsxPage2Btn" onclick="exportBurnTestXlsxPage2()">⬇ Excel page 2</button></div>
+      <button type="button" class="modal-close" onclick="closeImageModal()">✕</button>
+    </div>
+    <div class="image-modal-scroll">
+      <div class="burn-test-media-actions" aria-label="Thao tác ảnh và video">
+        <button type="button" class="btn btn-ghost" data-require-auth="1" onclick="addExtraPhoto()">📷 Chụp thêm ảnh</button>
+        <button type="button" class="btn btn-ghost" data-require-auth="1" onclick="openBurnTestVideoRecorder()">🎥 Quay video · tối đa 30 giây</button>
+        <button type="button" class="btn btn-ghost" data-require-auth="1" onclick="selectBurnTestVideoFile()">⬆ Tải video từ máy tính</button>
+      </div>
+      <div class="extra-photo-dropzone burn-test-photo-dropzone" tabindex="0" role="button" aria-label="Kéo thả ảnh vào đây hoặc bấm để chụp thêm">
+        <span>🖼</span><b>Kéo thả ảnh vào đây</b><span>hoặc bấm để chụp thêm</span>
+      </div>
+      <div class="pic-grid" id="picGrid"></div>
+      <section class="burn-video-section" aria-labelledby="burnVideosTitle">
+        <div class="burn-video-head"><h3 id="burnVideosTitle">Video bằng chứng</h3></div>
+        <button type="button" class="burn-video-dropzone" id="burnTestVideoDropzone" data-require-auth="1" onclick="selectBurnTestVideoFile()">Kéo thả video vào đây hoặc bấm để chọn · MP4, WEBM, MOV · tối đa 30 giây / 150 MB</button>
+        <div class="burn-video-grid" id="burnTestVideos"></div>
+      </section>
+      <div class="log-section">
+      <div class="log-section-head"><h3>Log kiểm tra định kỳ</h3><div class="log-section-actions"><button type="button" class="btn btn-ghost" onclick="openBurnTestGuide()">📘 Hướng dẫn kiểm tra</button><button type="button" class="btn btn-ghost" id="toggleLogFormBtn" onclick="toggleLogForm()">+ Thêm log</button></div></div>
+      <div id="logSurfaceStandards" class="qc-eval-box" style="display:none;margin:0 0 12px"></div>
+      <div id="logTableWrap"></div>
+      <div class="log-form" id="logForm">
+        <input type="hidden" id="logEditingId">
+        <input type="hidden" id="logEditingSampleNo">
+        <div class="field"><label>Thời gian (VD: 2H) · áp dụng cho cả 3 mẫu</label><input type="text" id="logTimeLabel" placeholder="2H"></div>
+        <div class="log-samples-grid">
+          <section class="log-sample-card" id="logSampleCard1"><h4>Mẫu 1</h4>
+            <div class="field"><label>Trạng thái bấc</label><input type="text" id="log1WickStatus" placeholder="VD: A"></div>
+            <div class="field"><label>Trạng thái ngọn lửa</label><input type="text" id="log1FlameStatus" placeholder="VD: A"></div>
+            <div class="field"><label>Chiều cao ngọn lửa (mm)</label><input type="number" step="0.1" id="log1WickHeight" placeholder="23"></div>
+            <div class="field"><label>Tình trạng bể đốt</label><input type="text" id="log1VesselCondition" placeholder="VD: A"></div>
+            <div class="field"><label>Nhiệt độ (°C)</label><input type="number" step="0.1" id="log1Temperature" placeholder="34"></div>
+            <div class="field"><label>Ghi chú (không bắt buộc)</label><input type="text" id="log1Note" placeholder="Ghi chú thêm nếu có"></div>
+          </section>
+          <section class="log-sample-card" id="logSampleCard2"><h4>Mẫu 2</h4>
+            <div class="field"><label>Trạng thái bấc</label><input type="text" id="log2WickStatus" placeholder="VD: A"></div>
+            <div class="field"><label>Trạng thái ngọn lửa</label><input type="text" id="log2FlameStatus" placeholder="VD: A"></div>
+            <div class="field"><label>Chiều cao ngọn lửa (mm)</label><input type="number" step="0.1" id="log2WickHeight" placeholder="23"></div>
+            <div class="field"><label>Tình trạng bể đốt</label><input type="text" id="log2VesselCondition" placeholder="VD: A"></div>
+            <div class="field"><label>Nhiệt độ (°C)</label><input type="number" step="0.1" id="log2Temperature" placeholder="34"></div>
+            <div class="field"><label>Ghi chú (không bắt buộc)</label><input type="text" id="log2Note" placeholder="Ghi chú thêm nếu có"></div>
+          </section>
+          <section class="log-sample-card" id="logSampleCard3"><h4>Mẫu 3</h4>
+            <div class="field"><label>Trạng thái bấc</label><input type="text" id="log3WickStatus" placeholder="VD: A"></div>
+            <div class="field"><label>Trạng thái ngọn lửa</label><input type="text" id="log3FlameStatus" placeholder="VD: A"></div>
+            <div class="field"><label>Chiều cao ngọn lửa (mm)</label><input type="number" step="0.1" id="log3WickHeight" placeholder="23"></div>
+            <div class="field"><label>Tình trạng bể đốt</label><input type="text" id="log3VesselCondition" placeholder="VD: A"></div>
+            <div class="field"><label>Nhiệt độ (°C)</label><input type="number" step="0.1" id="log3Temperature" placeholder="34"></div>
+            <div class="field"><label>Ghi chú (không bắt buộc)</label><input type="text" id="log3Note" placeholder="Ghi chú thêm nếu có"></div>
+          </section>
+        </div>
+        <div class="log-form-actions"><button type="button" class="btn" id="saveLogBtn" onclick="submitLog()">Lưu log</button><button type="button" class="btn btn-ghost" onclick="closeLogForm()">Hủy</button></div>
+        <div class="msg" id="logFormMsg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="burnTestGuideModal" role="dialog" aria-modal="true" aria-labelledby="burnTestGuideTitle">
+  <div class="modal burn-guide-modal">
+    <div class="modal-head">
+      <div><h2 id="burnTestGuideTitle">Hướng dẫn đánh giá Burn Test</h2><div class="modal-meta">Tham khảo phân loại bấc, ngọn lửa, bể đốt và mức độ muội</div></div>
+      <button type="button" class="modal-close" onclick="closeBurnTestGuide()" aria-label="Đóng hướng dẫn">✕</button>
+    </div>
+    <div class="burn-guide-body">
+      <p class="burn-guide-intro">Quan sát bấc, ngọn lửa và bể đốt trong quá trình đốt; đối chiếu hình minh họa để ghi nhận tình trạng và mức độ phát sinh muội.</p>
+      <div class="burn-guide-tabs" role="tablist" aria-label="Nội dung hướng dẫn đánh giá Burn Test">
+        <button type="button" class="burn-guide-tab active" id="burnGuideSootTab" role="tab" aria-selected="true" aria-controls="burnGuideSootPanel" onclick="switchBurnTestGuideTab('soot')">Đánh giá mức độ muội</button>
+        <button type="button" class="burn-guide-tab" id="burnGuideCandleTab" role="tab" aria-selected="false" aria-controls="burnGuideCandlePanel" tabindex="-1" onclick="switchBurnTestGuideTab('candle')">Tình trạng nến</button>
+        <button type="button" class="burn-guide-tab" id="burnGuideAqlTab" role="tab" aria-selected="false" aria-controls="burnGuideAqlPanel" tabindex="-1" onclick="switchBurnTestGuideTab('aql')">AQL Calculator</button>
+      </div>
+      <div class="burn-guide-panel" id="burnGuideSootPanel" role="tabpanel" aria-labelledby="burnGuideSootTab">
+      <section class="soot-guide" aria-labelledby="sootGuideTitle">
+        <div class="soot-guide-top">Hệ thống phân loại và đánh giá mức độ muội trong quá trình vận hành</div>
+        <div class="soot-guide-content">
+          <div class="soot-acceptance">
+            <h3>Mức độ chấp nhận muội</h3>
+            <div class="soot-acceptance-badges">
+              <div class="soot-acceptance-badge accept">CHẤP NHẬN ĐƯỢC: Class 5–3</div>
+              <div class="soot-acceptance-badge reject">KHÔNG CHẤP NHẬN: Class 2–1</div>
+            </div>
+          </div>
+          <h3 class="soot-guide-title" id="sootGuideTitle">Sooting Evaluation Chart</h3>
+          <div class="soot-class-scale" aria-label="Thang phân loại mức độ muội từ Class 5 đến Class 1">
+            <div class="soot-class soot-class-5"><b>Class 5</b><span>No Change</span></div>
+            <div class="soot-class soot-class-4"><b>Class 4</b><span>Slight Change</span></div>
+            <div class="soot-class soot-class-3"><b>Class 3</b><span>Moderate Sooting</span></div>
+            <div class="soot-class soot-class-2"><b>Class 2</b><span>Excessive Soot</span></div>
+            <div class="soot-class soot-class-1"><b>Class 1</b><span>Maximum Soot</span></div>
+          </div>
+          <div class="soot-guide-example">
+            <h4>Hình ảnh minh họa biểu đồ</h4>
+            <img src="/guides/sooting-evaluation-chart.png" alt="Năm mẫu sáp minh họa mức độ muội từ Class 5 No Change đến Class 1 Maximum Soot" loading="lazy">
+            <button type="button" class="btn btn-ghost" onclick="window.open('/guides/sooting-evaluation-chart.png','_blank','noopener')">Xem ảnh gốc</button>
+            <p class="soot-guide-caption">Liên kết đến hình ảnh biểu đồ đánh giá muội</p>
+          </div>
+          <div class="soot-class-explanations">
+            <h4>Giải thích các mức độ đánh giá</h4>
+            <p><b>Class 5 - No Change:</b> Không có sự thay đổi đáng kể, mức độ muội ở mức tối thiểu; hoạt động bình thường.</p>
+            <p><b>Class 4 - Slight Change:</b> Thay đổi nhẹ, mức độ muội tăng nhưng vẫn trong phạm vi cho phép.</p>
+            <p><b>Class 3 - Moderate Sooting:</b> Mức độ muội trung bình; cần theo dõi và có biện pháp bảo trì sớm.</p>
+            <p><b>Class 2 - Excessive Soot:</b> Mức độ muội quá mức; cần can thiệp bảo trì ngay lập tức.</p>
+            <p><b>Class 1 - Maximum Soot:</b> Mức độ muội tối đa, nguy cơ cao gây hư hỏng thiết bị; cần dừng máy để xử lý.</p>
+          </div>
+        </div>
+      </section>
+      </div>
+      <div class="burn-guide-panel" id="burnGuideCandlePanel" role="tabpanel" aria-labelledby="burnGuideCandleTab" hidden>
+      <section class="burn-classification" aria-labelledby="burnClassificationTitle">
+        <header class="burn-classification-head">
+          <h3 id="burnClassificationTitle">Đánh Giá Tình Trạng Nến</h3>
+          <p>Hướng dẫn đánh giá tình trạng bấc, ngọn lửa và bát đốt của nến</p>
+        </header>
+        <div class="burn-classification-table-wrap">
+          <table class="burn-classification-table">
+            <thead>
+              <tr>
+                <th scope="col">Wick Posture<span>(Tư thế bấc)</span></th>
+                <th scope="col">Flame Appearance<span>(Biểu hiện ngọn lửa)</span></th>
+                <th scope="col">Burning Bowl / Rim<span>(Bát đốt / Vành)</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="burn-classification-item"><b>A) Tư thế bấc lý tưởng</b><p>Bấc ra khỏi nến ở tư thế thẳng đứng và uốn cong ở đầu về phía ngoài ngọn lửa.</p></div></td>
+                <td><div class="burn-classification-item"><b>A) Ngọn lửa lý tưởng</b><p>Ngọn lửa sáng, ổn định, không có muội than nhìn thấy được.</p></div></td>
+                <td><div class="burn-classification-item"><b>A) Bát đốt lý tưởng</b><p>Bát đốt bình thường, không có mảnh vụn.</p></div></td>
+              </tr>
+              <tr>
+                <td><div class="burn-classification-item"><b>B) Bấc xoắn</b><p>Bấc bị xoắn như cái nút chai.</p></div></td>
+                <td><div class="burn-classification-item"><b>B) Ngọn lửa dao động</b><p>Ngọn lửa không ổn định và có thể tạo muội ngay cả khi chiều cao ngọn lửa ổn định.</p></div></td>
+                <td><div class="burn-classification-item"><b>B) Mảnh vụn</b><p>Tàn bấc, sắc tố, đồ trang trí, v.v. trong vùng sáp.</p></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="burn-classification-item"><b>C) Bấc hình nấm</b><p>Cục trên bấc. Bấc đứng thẳng và không uốn cong về phía ngoài ngọn lửa.</p></div>
+                  <div class="burn-classification-grades"><span><b>C1</b>Tối thiểu</span><span><b>C2</b>Đáng chú ý</span><span><b>C3</b>Quá mức</span></div>
+                </td>
+                <td><div class="burn-classification-item"><b>C) Muội than nhìn thấy rõ</b><p>Ngọn lửa cao và thậm chí có thể bị tách ở đỉnh.</p></div></td>
+                <td><div class="burn-classification-item"><b>C) Cháy thứ cấp</b><p>Cháy vật liệu khác thân nến (ví dụ: mảnh bấc cháy, cháy lan, v.v.).</p></div></td>
+              </tr>
+              <tr>
+                <td><div class="burn-classification-item"><b>D) Bấc cong</b><p>Bấc cong quá mức.</p></div></td>
+                <td><div class="burn-classification-item"><b>D) Ngọn lửa nhỏ</b><p>Ngọn lửa co lại và bát đốt đầy sáp lỏng.</p></div></td>
+                <td><div class="burn-classification-item"><b>D) Nhỏ giọt / Tràn</b><p>Bát đốt hoàn toàn đầy sáp lỏng.</p></div></td>
+              </tr>
+              <tr>
+                <td><div class="burn-classification-item"><b>E) Bấc đổ</b><p>Bấc bị đổ / nghiêng.</p></div></td>
+                <td><div class="burn-classification-item"><b>E) Tiếng nổ lách tách</b><p>Nến tạo ra âm thanh lách tách khi cháy.</p></div></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="burn-classification-item"><b>F) Tàn tro</b><p>Vật liệu không cháy tập trung ở cuối bấc.</p></div>
+                  <div class="burn-classification-grades"><span><b>F1</b></span><span><b>F2</b></span><span><b>F3</b></span></div>
+                </td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><div class="burn-classification-item"><b>G) Không ở trung tâm</b><p>Bấc không được đặt ở trung tâm của nến.</p></div></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="burn-classification-example">
+          <h4>Hình ảnh minh họa biểu đồ</h4>
+          <img src="/guides/burning-classifications.png" alt="Hình minh họa các phân loại tư thế bấc, biểu hiện ngọn lửa và bát đốt hoặc vành nến" loading="lazy">
+          <figcaption><p>Biểu đồ đánh giá tình trạng bấc, ngọn lửa và bát đốt của nến</p></figcaption>
+        </figure>
+        <div class="burn-classification-usage">
+          <h4>Hướng dẫn sử dụng biểu đồ</h4>
+          <p>Biểu đồ cung cấp hướng dẫn đánh giá tình trạng nến trong quá trình sử dụng.</p>
+          <p><b>Cột 1 - Tư thế bấc:</b> Đánh giá hình dạng và vị trí của bấc nến.</p>
+          <p><b>Cột 2 - Biểu hiện ngọn lửa:</b> Quan sát đặc điểm của ngọn lửa khi nến cháy.</p>
+          <p><b>Cột 3 - Bát đốt / Vành:</b> Kiểm tra tình trạng của bát đốt và vành nến.</p>
+          <p>Sử dụng biểu đồ để xác định vấn đề và thực hiện điều chỉnh cần thiết nhằm đảm bảo nến hoạt động ổn định và an toàn.</p>
+        </div>
+      </section>
+      <div class="burn-guide-note"><b>Cách sử dụng:</b> So sánh quan sát thực tế với hình tương ứng, ghi rõ hiện tượng và phân loại vào log. Các vị trí đánh dấu <b>NG</b> trên tài liệu là dấu hiệu không đạt theo hướng dẫn minh họa; áp dụng tiêu chuẩn QC của sản phẩm khi đưa ra kết quả cuối cùng.</div>
+      </div>
+      <div class="burn-guide-panel" id="burnGuideAqlPanel" role="tabpanel" aria-labelledby="burnGuideAqlTab" hidden>
+        <section class="aql-calculator" id="aqlCalculator" aria-labelledby="aqlCalculatorTitle">
+          <h3 class="aql-calculator-title" id="aqlCalculatorTitle">ISO 2859 - Single Sampling Plan</h3>
+          <p class="aql-calculator-subtitle">Sampling Size Calculator</p>
+          <div class="aql-calculator-controls">
+            <span class="aql-control-label">Inspection Type</span>
+            <div class="aql-inspection-options" role="radiogroup" aria-label="Inspection Type">
+              <label class="aql-inspection-option"><input type="radio" name="aqlInspectionType" value="normal" checked>Normal</label>
+              <label class="aql-inspection-option"><input type="radio" name="aqlInspectionType" value="reduced">Reduced</label>
+              <label class="aql-inspection-option"><input type="radio" name="aqlInspectionType" value="tightened">Tightened</label>
+            </div>
+            <label class="aql-control-label" for="aqlLotSize">Quantity</label>
+            <select class="aql-control-select" id="aqlLotSize">
+              <option value="0">2 to 8</option>
+              <option value="1">9 to 15</option>
+              <option value="2">16 to 25</option>
+              <option value="3">26 to 50</option>
+              <option value="4">51 to 90</option>
+              <option value="5">91 to 150</option>
+              <option value="6">151 to 280</option>
+              <option value="7">281 to 500</option>
+              <option value="8">501 to 1,200</option>
+              <option value="9">1,201 to 3,200</option>
+              <option value="10">3,201 to 10,000</option>
+              <option value="11" selected>10,001 to 35,000</option>
+              <option value="12">35,001 to 150,000</option>
+              <option value="13">150,001 to 500,000</option>
+              <option value="14">500,001 and over</option>
+            </select>
+            <label class="aql-control-label" for="aqlInspectionLevel">Insp. Level</label>
+            <select class="aql-control-select" id="aqlInspectionLevel">
+              <option value="I">Level I</option>
+              <option value="II" selected>Level II</option>
+              <option value="III">Level III</option>
+              <option value="S-1">Level S-1</option>
+              <option value="S-2">Level S-2</option>
+              <option value="S-3">Level S-3</option>
+              <option value="S-4">Level S-4</option>
+            </select>
+          </div>
+          <div class="aql-table-wrap">
+            <table class="aql-results">
+              <thead>
+                <tr><th></th><th scope="col">Critical</th><th scope="col">Major</th><th scope="col">Minor</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">AQL</th>
+                  <td>0</td>
+                  <td class="aql-value-cell"><select class="aql-value-select" id="aqlMajor" aria-label="AQL Major"></select></td>
+                  <td class="aql-value-cell"><select class="aql-value-select" id="aqlMinor" aria-label="AQL Minor"></select></td>
+                </tr>
+                <tr>
+                  <th scope="row">Sampling Size</th>
+                  <td id="aqlCriticalSampleSize">315</td>
+                  <td id="aqlMajorSampleSize">315</td>
+                  <td id="aqlMinorSampleSize">315</td>
+                </tr>
+                <tr>
+                  <th scope="row">Max Acceptable</th>
+                  <td id="aqlCriticalAcceptance">0</td>
+                  <td id="aqlMajorAcceptance">10</td>
+                  <td id="aqlMinorAcceptance">21</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="aql-plan-status" id="aqlPlanStatus" aria-live="polite"></p>
+          <p class="aql-plan-note">AQL options are shown through 10.0%. The plan returns the sample size and Ac/Re for the selected single-sampling inspection type. For quantities below the required sample size, inspect the entire lot. Apply customer-specific requirements where they differ.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button type="button" class="lightbox-nav lightbox-prev" aria-label="Ảnh trước" onclick="event.stopPropagation();lightboxPrev()">‹</button>
+  <div class="lightbox-photo-frame" id="lightboxPhotoFrame"><img id="lightboxImg" src="" alt="Ảnh test đốt phóng to"><div id="lightboxStamp"></div></div>
+  <button type="button" class="lightbox-nav lightbox-next" aria-label="Ảnh sau" onclick="event.stopPropagation();lightboxNext()">›</button>
+  <button type="button" class="lightbox-copy" id="lightboxCopyBtn" onclick="event.stopPropagation();copyLightboxImage()">📋 Copy ảnh</button>
+  <div class="lightbox-context-menu" id="lightboxContextMenu" role="menu">
+    <button type="button" id="copyLightboxCopyBtn" role="menuitem" onclick="event.stopPropagation();copyLightboxImage()">Copy ảnh</button>
+    <button type="button" id="copyLightboxStampedBtn" role="menuitem" onclick="event.stopPropagation();copyLightboxImage(true)" hidden>Copy ảnh kèm con dấu</button>
+    <button type="button" id="copyAllLightboxStampedBtn" role="menuitem" onclick="event.stopPropagation();copyAllLightboxImages()" hidden>Copy tất cả ảnh kèm dấu</button>
+  </div>
+  <div class="lightbox-counter" id="lightboxCounter" aria-hidden="true"></div>
+  <div class="lightbox-info" id="lightboxInfo" onclick="event.stopPropagation()"></div>
+</div>
+<div class="camera-overlay" id="cameraOverlay">
+  <div class="camera-topbar"><span id="cameraSlotLabel">Đang mở camera…</span><button class="modal-close" type="button" onclick="closeCamera()">✕</button></div>
+  <div class="camera-viewport" id="cameraViewport"><video id="liveCamera" autoplay playsinline muted style="display:none;"></video><div class="camera-loading" id="cameraLoading">Đang mở camera…</div><div class="camera-error" id="cameraError" style="display:none;"></div><img id="capturePreviewImg" style="display:none;" alt="Ảnh vừa chụp"></div>
+  <div class="camera-controls"><button type="button" class="btn btn-ghost" id="deviceCameraBtn" style="display:none">Chụp bằng camera thiết bị</button><button type="button" class="btn" id="capturePhotoBtn" disabled>Đang mở camera…</button></div>
+  <canvas id="captureCanvas" style="display:none;"></canvas>
+</div>
+<div class="camera-overlay" id="videoRecorderOverlay">
+  <div class="camera-topbar"><span id="videoRecorderTitle">Quay video Burn Test</span><button class="modal-close" type="button" id="closeVideoRecorderBtn" onclick="closeVideoRecorder()">✕</button></div>
+  <div class="camera-viewport"><video id="videoRecorderPreview" class="video-recorder-preview" autoplay playsinline muted></video><canvas id="videoRecorderLandscapePreview" class="video-recorder-landscape-preview"></canvas><div class="camera-loading" id="videoRecorderLoading">Đang mở camera…</div></div>
+  <div class="camera-controls" style="flex-direction:column">
+    <div class="video-recorder-status" id="videoRecorderStatus">Video tối đa 30 giây</div>
+    <div class="video-recorder-controls"><button type="button" class="btn" id="startVideoRecordingBtn" disabled onclick="startBurnTestVideoRecording()">Bắt đầu quay</button><button type="button" class="btn" id="stopVideoRecordingBtn" style="display:none" onclick="stopBurnTestVideoRecording()">Dừng & lưu</button><button type="button" class="btn" id="retryVideoUploadBtn" style="display:none" onclick="uploadPendingBurnTestVideo()">Thử lưu lại</button></div>
+  </div>
+</div>
+
+<input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none;">
+<input type="file" id="burnTestVideoCameraInput" accept="video/*" capture="environment" style="display:none;">
+<input type="file" id="burnTestVideoFileInput" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" style="display:none;">
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-brand"><div class="login-logo">🔥</div><h1>BURN TEST QC</h1><p>Đăng nhập để quản lý dữ liệu</p></div>
+    <form id="loginForm" autocomplete="on">
+      <div class="login-field"><label for="loginUsername">Tài khoản</label><input type="text" id="loginUsername" autocomplete="username" placeholder="admin" required></div>
+      <div class="login-field"><label for="loginPassword">Mật khẩu</label><input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" required></div>
+      <div class="login-msg" id="loginMsg"></div>
+      <button type="submit" class="login-btn" id="loginSubmitBtn">Đăng nhập</button>
+    </form>
+    
+    <button type="button" class="login-skip" id="loginSkipBtn">Tiếp tục xem (không chỉnh sửa)</button>
+  </div>
+</div>
+
+<script src="/vendor/chart.umd.min.js">
+// Redraw charts with the labels of the newly selected language.
+(function(){
+  const chartRenderers = ['renderWeeklyChart','renderHomeChart','renderHomeDonut','renderHomeTrend','renderWeeklyTrend'];
+  const lastArgs = {};
+  chartRenderers.forEach(name => {
+    const original = window[name];
+    if(typeof original !== 'function') return;
+    window[name] = function(...args){ lastArgs[name] = args; return original.apply(this, args); };
+  });
+  document.addEventListener('app-language-changed', () => {
+    chartRenderers.forEach(name => {
+      if(!lastArgs[name]) return;
+      try{ window[name](...lastArgs[name]); }catch(error){ console.warn('Could not redraw chart after language change', name, error); }
+    });
+  });
+})();
+</script>
+<script src="/i18n-catalog.js"></script>
+<script src="/i18n.js"></script>
+<script src="/js/app.js"></script>
+<script src="/aql-calculator.js"></script>
+<script src="/inspection-reminder.js"></script>
+<script src="/assistant.js"></script>
+<script src="/mobile-quick-menu.js"></script>
+<script src="/mobile-ui.js"></script>
+<script src="/customer-check-list.js"></script>
+
+</body>
+</html>
